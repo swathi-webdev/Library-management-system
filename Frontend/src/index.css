@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@theme {
+  --color-emerald-primary: #047857;
+  --color-emerald-dark: #064E3B;
+  --color-emerald-light: #D1FAE5;
+  --color-mint-accent: #6EE7B7;
+  --color-cream-bg: #F8F7F2;
+  --color-card-bg: #FFFFFF;
+  --color-ink-main: #1F2937;
+  --color-ink-secondary: #6B7280;
+  --color-border-subtle: #E5E7EB;
+  --color-status-warning: #D97706;
+  --color-status-danger: #DC2626;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-cream-bg);
+    color: var(--color-ink-main);
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    margin: 0;
+  }
+}
+
+@keyframes pageReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes scaleFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes dropdownReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes shellFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-shell-enter {
+  animation: shellFadeIn 240ms ease-out both;
+}
+
+.animate-page-enter {
+  animation: pageReveal 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Stagger direct card/section children inside every page for cohesive whole-page motion */
+.animate-page-enter > div > * {
+  animation: cardReveal 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-page-enter > div > *:nth-child(1) { animation-delay: 20ms; }
+.animate-page-enter > div > *:nth-child(2) { animation-delay: 60ms; }
+.animate-page-enter > div > *:nth-child(3) { animation-delay: 100ms; }
+.animate-page-enter > div > *:nth-child(4) { animation-delay: 140ms; }
+.animate-page-enter > div > *:nth-child(5) { animation-delay: 180ms; }
+
+.animate-card-enter {
+  animation: cardReveal 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-modal-enter {
+  animation: scaleFadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-dropdown-enter {
+  animation: dropdownReveal 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-float-slow {
+  animation: floatGentle 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shell-enter,
+  .animate-page-enter,
+  .animate-page-enter > div > *,
+  .animate-card-enter,
+  .animate-modal-enter,
+  .animate-dropdown-enter,
+  .animate-float-slow {
+    animation: none;
+  }
+}
