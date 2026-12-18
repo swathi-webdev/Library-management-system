@@ -60,11 +60,9 @@ export function LoginPage() {
           if (import.meta.env.DEV) {
             detail =
               'Cannot reach the FastAPI backend on port 8000. Start it with "uv run uvicorn app.main:app --reload --port 8000".';
-          } else if (!apiBaseUrl) {
-            detail =
-              'Backend URL is not configured. Add VITE_API_BASE_URL in Vercel Frontend Settings and redeploy.';
           } else {
-            detail = `Cannot reach backend API (${apiBaseUrl}). Verify backend deployment and set CORS_ORIGINS=${window.location.origin} on Vercel Backend.`;
+            const targetApi = apiBaseUrl || `${window.location.origin}/api`;
+            detail = `Cannot reach backend API (${targetApi}). Verify backend deployment and CORS_ORIGINS=${window.location.origin} on Vercel Backend.`;
           }
         } else if (error.response.status >= 500) {
           detail = import.meta.env.DEV
