@@ -252,15 +252,15 @@ export function ReturnBookPage() {
       <div className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 className="text-xl font-semibold text-[#1F2937]">Process Book Returns</h2>
-            <p className="text-sm text-[#6B7280] mt-0.5">
+            <h2 className="text-xl font-bold text-[#111827]">Process Book Returns</h2>
+            <p className="text-sm text-[#374151] mt-0.5">
               Record book returns and calculate overdue fines automatically (₹5.00 per overdue day).
             </p>
           </div>
 
           <Link
             to="/issues"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F7F2] text-sm font-medium text-[#1F2937] shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F7F2] text-sm font-medium text-[#111827] shrink-0"
           >
             <span>View Full Ledger</span>
           </Link>
@@ -278,7 +278,7 @@ export function ReturnBookPage() {
         <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2 flex-1 max-w-xl">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#374151] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchInput}
@@ -287,7 +287,7 @@ export function ReturnBookPage() {
                   setSearchInput(e.target.value);
                 }}
                 placeholder="Search by member name, book title, barcode, or issue ID..."
-                className="w-full pl-10 pr-9 py-2.5 rounded-lg border border-[#E5E7EB] text-sm text-[#1F2937] focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
+                className="w-full pl-10 pr-9 py-2.5 rounded-lg border border-[#E5E7EB] text-sm text-[#111827] focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
               />
               {searchInput && (
                 <button
@@ -297,7 +297,7 @@ export function ReturnBookPage() {
                     setSearchInput('');
                   }}
                   aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#1F2937] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#374151] hover:text-[#111827] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -314,7 +314,7 @@ export function ReturnBookPage() {
             </button>
           </div>
 
-          <label className="inline-flex items-center gap-2 text-sm font-medium text-[#1F2937] cursor-pointer select-none">
+          <label className="inline-flex items-center gap-2 text-sm font-medium text-[#111827] cursor-pointer select-none">
             <input
               type="checkbox"
               checked={overdueOnly}
@@ -332,7 +332,7 @@ export function ReturnBookPage() {
         {/* Active Issued Books Table */}
         <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm overflow-hidden">
           {isLoading ? (
-            <div className="py-16 flex flex-col items-center justify-center gap-3 text-[#6B7280]">
+            <div className="py-16 flex flex-col items-center justify-center gap-3 text-[#374151]">
               <Loader2 className="w-7 h-7 animate-spin text-[#047857]" />
               <p className="text-sm">Loading currently issued books...</p>
             </div>
@@ -341,10 +341,10 @@ export function ReturnBookPage() {
               <div className="w-12 h-12 rounded-full bg-[#D1FAE5] text-[#047857] flex items-center justify-center mx-auto mb-3">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-semibold text-[#1F2937]">
+              <h3 className="text-base font-bold text-[#111827]">
                 No pending returns found
               </h3>
-              <p className="text-sm text-[#6B7280] mt-1">
+              <p className="text-sm text-[#374151] mt-1">
                 {overdueOnly
                   ? 'No currently issued books are overdue.'
                   : 'All issued books have been returned or none match your search.'}
@@ -355,7 +355,7 @@ export function ReturnBookPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+                    <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#374151]">
                       <th className="py-3.5 px-4">Issue ID</th>
                       <th className="py-3.5 px-4">Book</th>
                       <th className="py-3.5 px-4">Member</th>
@@ -368,24 +368,24 @@ export function ReturnBookPage() {
                   <tbody className="divide-y divide-[#E5E7EB]">
                     {issues.map((issue) => (
                       <tr key={issue.issue_id} className="hover:bg-[#F8F7F2]/60">
-                        <td className="py-3.5 px-4 font-medium text-[#6B7280]">
+                        <td className="py-3.5 px-4 font-medium text-[#374151]">
                           #{issue.issue_id}
                         </td>
                         <td className="py-3.5 px-4 max-w-xs">
-                          <p className="font-semibold text-[#1F2937] truncate">
+                          <p className="font-semibold text-[#111827] truncate">
                             {issue.book_title}
                           </p>
-                          <p className="text-xs font-mono text-[#6B7280]">{issue.book_isbn}</p>
+                          <p className="text-xs font-mono text-[#374151]">{issue.book_isbn}</p>
                         </td>
                         <td className="py-3.5 px-4">
-                          <p className="font-medium text-[#1F2937]">{issue.member_name}</p>
-                          <p className="text-xs text-[#6B7280]">{issue.member_email}</p>
+                          <p className="font-medium text-[#111827]">{issue.member_name}</p>
+                          <p className="text-xs text-[#374151]">{issue.member_email}</p>
                         </td>
-                        <td className="py-3.5 px-4 text-[#6B7280]">
+                        <td className="py-3.5 px-4 text-[#374151]">
                           {formatDate(issue.issue_date)}
                         </td>
                         <td className="py-3.5 px-4">
-                          <span className="text-[#1F2937] font-medium">
+                          <span className="text-[#111827] font-medium">
                             {formatDate(issue.return_due_date)}
                           </span>
                           {issue.is_overdue && (
@@ -443,17 +443,17 @@ export function ReturnBookPage() {
           <div className="w-full max-w-lg bg-white rounded-xl border border-[#E5E7EB] shadow-lg overflow-hidden animate-modal-enter">
             <div className="px-6 py-4 border-b border-[#E5E7EB] flex items-center justify-between">
               <div>
-                <h3 id="return-modal-title" className="text-base font-semibold text-[#1F2937]">
+                <h3 id="return-modal-title" className="text-base font-bold text-[#111827]">
                   Return Book — Issue #{selectedIssue.issue_id}
                 </h3>
-                <p className="text-xs text-[#6B7280] mt-0.5">{selectedIssue.book_title}</p>
+                <p className="text-xs text-[#374151] mt-0.5">{selectedIssue.book_title}</p>
               </div>
               <button
                 type="button"
                 onClick={closeReturnModal}
                 disabled={isReturning}
                 aria-label="Close return dialog"
-                className="p-1 rounded text-[#6B7280] hover:text-[#1F2937] cursor-pointer"
+                className="p-1 rounded text-[#374151] hover:text-[#111827] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -470,12 +470,12 @@ export function ReturnBookPage() {
 
               <div className="grid grid-cols-2 gap-3 p-3.5 rounded-lg bg-[#F8F7F2] border border-[#E5E7EB] text-xs">
                 <div>
-                  <span className="text-[#6B7280] block">Member</span>
-                  <span className="font-semibold text-[#1F2937]">{selectedIssue.member_name}</span>
+                  <span className="text-[#374151] block">Member</span>
+                  <span className="font-semibold text-[#111827]">{selectedIssue.member_name}</span>
                 </div>
                 <div>
-                  <span className="text-[#6B7280] block">Due Date</span>
-                  <span className="font-semibold text-[#1F2937]">
+                  <span className="text-[#374151] block">Due Date</span>
+                  <span className="font-semibold text-[#111827]">
                     {formatDate(selectedIssue.return_due_date)}
                   </span>
                 </div>
@@ -484,7 +484,7 @@ export function ReturnBookPage() {
               <div>
                 <label
                   htmlFor="actual_return_date"
-                  className="block text-sm font-medium text-[#1F2937] mb-1.5"
+                  className="block text-sm font-medium text-[#111827] mb-1.5"
                 >
                   Actual Return Date <span className="text-[#DC2626]">*</span>
                 </label>
@@ -525,7 +525,7 @@ export function ReturnBookPage() {
               <div>
                 <label
                   htmlFor="return_notes"
-                  className="block text-sm font-medium text-[#1F2937] mb-1.5"
+                  className="block text-sm font-medium text-[#111827] mb-1.5"
                 >
                   Return Notes (Optional)
                 </label>
@@ -545,7 +545,7 @@ export function ReturnBookPage() {
                   type="button"
                   onClick={closeReturnModal}
                   disabled={isReturning}
-                  className="px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white text-sm font-medium text-[#1F2937] hover:bg-[#F8F7F2] cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white text-sm font-medium text-[#111827] hover:bg-[#F8F7F2] cursor-pointer"
                 >
                   Cancel
                 </button>

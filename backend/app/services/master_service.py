@@ -1,5 +1,7 @@
 """Business logic for Master Data management (Departments, Designations, Book Categories)."""
 
+from typing import Optional
+
 from fastapi import HTTPException, status
 
 from app.repositories import master_repository
@@ -16,9 +18,15 @@ def get_all_masters() -> dict:
     }
 
 
-def list_departments(active_only: bool = False) -> list[dict]:
-    """Return department master rows."""
-    return master_repository.list_departments(active_only=active_only)
+def list_departments(
+    active_only: bool = False,
+    program_level: Optional[str] = None,
+) -> list[dict]:
+    """Return department/course master rows optionally scoped by program level."""
+    return master_repository.list_departments(
+        active_only=active_only,
+        program_level=program_level,
+    )
 
 
 def create_department(payload: DepartmentCreate) -> dict:

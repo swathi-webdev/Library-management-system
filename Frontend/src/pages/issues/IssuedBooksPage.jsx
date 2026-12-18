@@ -100,8 +100,8 @@ export function IssuedBooksPage() {
       <div className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 className="text-xl font-semibold text-[#1F2937]">Circulation Ledger</h2>
-            <p className="text-sm text-[#6B7280] mt-0.5">
+            <h2 className="text-xl font-bold text-[#111827]">Circulation Ledger</h2>
+            <p className="text-sm text-[#374151] mt-0.5">
               Track active loans, overdue books, and completed returns.
             </p>
           </div>
@@ -109,7 +109,7 @@ export function IssuedBooksPage() {
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <Link
               to="/returns"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F7F2] text-sm font-medium text-[#1F2937]"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F7F2] text-sm font-medium text-[#111827]"
             >
               <CornerDownLeft className="w-4 h-4 text-[#047857]" />
               <span>Return Books</span>
@@ -135,7 +135,7 @@ export function IssuedBooksPage() {
         {/* Search & Status Tabs */}
         <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#374151] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchInput}
@@ -144,7 +144,7 @@ export function IssuedBooksPage() {
                 setSearchInput(e.target.value);
               }}
               placeholder="Search by issue ID, member name, or book title..."
-              className="w-full pl-10 pr-9 py-2.5 rounded-lg border border-[#E5E7EB] text-sm text-[#1F2937] focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
+              className="w-full pl-10 pr-9 py-2.5 rounded-lg border border-[#E5E7EB] text-sm text-[#111827] focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
             />
             {searchInput && (
               <button
@@ -154,7 +154,7 @@ export function IssuedBooksPage() {
                   setSearchInput('');
                 }}
                 aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#1F2937] cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#374151] hover:text-[#111827] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -175,7 +175,7 @@ export function IssuedBooksPage() {
                 className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                   filterMode === tab.id
                     ? 'bg-[#047857] text-white'
-                    : 'text-[#6B7280] hover:text-[#1F2937]'
+                    : 'text-[#374151] hover:text-[#111827]'
                 }`}
               >
                 {tab.label}
@@ -187,7 +187,7 @@ export function IssuedBooksPage() {
         {/* Ledger Table */}
         <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm overflow-hidden">
           {isLoading ? (
-            <div className="py-16 flex flex-col items-center justify-center gap-3 text-[#6B7280]">
+            <div className="py-16 flex flex-col items-center justify-center gap-3 text-[#374151]">
               <Loader2 className="w-7 h-7 animate-spin text-[#047857]" />
               <p className="text-sm">Loading issue records...</p>
             </div>
@@ -196,8 +196,8 @@ export function IssuedBooksPage() {
               <div className="w-12 h-12 rounded-full bg-[#D1FAE5] text-[#047857] flex items-center justify-center mx-auto mb-3">
                 <BookOpen className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-semibold text-[#1F2937]">No issue records found</h3>
-              <p className="text-sm text-[#6B7280] mt-1">
+              <h3 className="text-base font-bold text-[#111827]">No issue records found</h3>
+              <p className="text-sm text-[#374151] mt-1">
                 Issue a book to a registered member to start tracking circulation.
               </p>
               <Link
@@ -213,7 +213,7 @@ export function IssuedBooksPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+                    <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#374151]">
                       <th className="py-3.5 px-4">Issue ID</th>
                       <th className="py-3.5 px-4">Book</th>
                       <th className="py-3.5 px-4">Member</th>
@@ -231,36 +231,36 @@ export function IssuedBooksPage() {
                       const isOverdue = isActive && issue.is_overdue;
                       return (
                         <tr key={issue.issue_id} className="hover:bg-[#F8F7F2]/60">
-                          <td className="py-3.5 px-4 font-medium text-[#6B7280]">
+                          <td className="py-3.5 px-4 font-medium text-[#374151]">
                             #{issue.issue_id}
                           </td>
                           <td className="py-3.5 px-4 max-w-xs">
                             <Link
                               to={`/books/${issue.book_id}`}
-                              className="font-semibold text-[#1F2937] hover:text-[#047857] block truncate"
+                              className="font-semibold text-[#111827] hover:text-[#047857] block truncate"
                             >
                               {issue.book_title}
                             </Link>
-                            <span className="text-xs font-mono text-[#6B7280]">
+                            <span className="text-xs font-mono text-[#374151]">
                               {issue.book_isbn}
                             </span>
                           </td>
                           <td className="py-3.5 px-4">
                             <Link
                               to={`/members/${issue.member_id}`}
-                              className="font-medium text-[#1F2937] hover:text-[#047857] block"
+                              className="font-medium text-[#111827] hover:text-[#047857] block"
                             >
                               {issue.member_name}
                             </Link>
-                            <span className="text-xs text-[#6B7280]">{issue.member_email}</span>
+                            <span className="text-xs text-[#374151]">{issue.member_email}</span>
                           </td>
-                          <td className="py-3.5 px-4 text-[#6B7280]">
+                          <td className="py-3.5 px-4 text-[#374151]">
                             {formatDate(issue.issue_date)}
                           </td>
-                          <td className="py-3.5 px-4 text-[#6B7280]">
+                          <td className="py-3.5 px-4 text-[#374151]">
                             {formatDate(issue.return_due_date)}
                           </td>
-                          <td className="py-3.5 px-4 text-[#6B7280]">
+                          <td className="py-3.5 px-4 text-[#374151]">
                             {formatDate(issue.actual_return_date)}
                           </td>
                           <td className="py-3.5 px-4">
@@ -280,7 +280,7 @@ export function IssuedBooksPage() {
                           </td>
                           <td
                             className={`py-3.5 px-4 font-medium ${
-                              Number(issue.fine_amount) > 0 ? 'text-[#DC2626]' : 'text-[#1F2937]'
+                              Number(issue.fine_amount) > 0 ? 'text-[#DC2626]' : 'text-[#111827]'
                             }`}
                           >
                             {formatCurrency(issue.fine_amount)}
@@ -295,7 +295,7 @@ export function IssuedBooksPage() {
                                 <span>Return</span>
                               </Link>
                             ) : (
-                              <span className="text-xs text-[#6B7280]">Completed</span>
+                              <span className="text-xs text-[#374151]">Completed</span>
                             )}
                           </td>
                         </tr>

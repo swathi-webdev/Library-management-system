@@ -1,7 +1,9 @@
 """FastAPI application entry point."""
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from mysql.connector import Error as MySQLError
 
 from app.core.config import get_settings
 from app.core.database import check_database_health
@@ -23,6 +25,21 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(MySQLError)
+async def mysql_exception_handler(request: Request, exc: MySQLError) -> JSONResponse:
+    """Return structured 503 JSON when MySQL cannot be reached or rejects credentials."""
+    hint = (
+        f"Database connection error ({exc}). "
+        "Verify MySQL is running and MYSQL_USER, MYSQL_PASSWORD, and MYSQL_DATABASE in backend/.env are correct."
+        if settings.app_env.lower() != "production"
+        else "Database service is temporarily unavailable. Please try again shortly."
+    )
+    return JSONResponse(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        content={"detail": hint},
+    )
 
 # Mount modular domain routers
 app.include_router(auth.router)

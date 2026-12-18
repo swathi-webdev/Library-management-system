@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, BookPlus } from 'lucide-react';
 import { BookForm } from '../../components/BookForm';
 import { DashboardLayout } from '../../layouts/DashboardLayout';
@@ -7,10 +7,19 @@ import { createBook } from '../../services/bookService';
 
 /**
  * Page for adding a new book to the catalog via BookForm.
+ * Pre-fills ISBN or barcode when opened from an unmatched barcode/QR scan.
  */
 export function AddBookPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [serverError, setServerError] = useState('');
+
+  const initialIsbn = searchParams.get('isbn') || '';
+  const initialBarcode = searchParams.get('barcode') || '';
+  const prefillData =
+    initialIsbn || initialBarcode
+      ? { isbn: initialIsbn, barcode: initialBarcode }
+      : null;
 
   const handleCreateBook = async (payload) => {
     setServerError('');
@@ -52,14 +61,15 @@ export function AddBookPage() {
               <BookPlus className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-[#1F2937]">Add New Book</h2>
-              <p className="text-sm text-[#6B7280]">
+              <h2 className="text-lg font-bold text-[#111827]">Add New Book</h2>
+              <p className="text-sm text-[#374151]">
                 Register a book title, ISBN, shelf location, and copy quantity.
               </p>
             </div>
           </div>
 
           <BookForm
+            initialData={prefillData}
             submitLabel="Add Book"
             onSubmit={handleCreateBook}
             onCancel={() => navigate('/books')}

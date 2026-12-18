@@ -6,6 +6,7 @@ import { NotificationBanner } from '../../components/NotificationBanner';
 import { Pagination } from '../../components/Pagination';
 import { DashboardLayout } from '../../layouts/DashboardLayout';
 import { deleteMember, fetchMemberDepartments, fetchMembers } from '../../services/memberService';
+import { fetchMasterDepartments } from '../../services/masterService';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 
 function getStatusBadgeClasses(status) {
@@ -66,11 +67,20 @@ export function MemberListPage() {
 
     async function loadDepartments() {
       try {
-        const list = await fetchMemberDepartments({
-          program_level: selectedProgramLevel || undefined,
-        });
+        const masterLevelParam = ['UG', 'PG', 'PhD', 'Diploma'].includes(selectedProgramLevel)
+          ? selectedProgramLevel
+          : '';
+        const [memberDepts, masterDepts] = await Promise.all([
+          fetchMemberDepartments({
+            program_level: selectedProgramLevel || undefined,
+          }),
+          fetchMasterDepartments(true, masterLevelParam),
+        ]);
         if (!isCancelled) {
-          setDepartments(list);
+          const merged = Array.from(
+            new Set([...masterDepts.map((d) => d.name), ...memberDepts])
+          );
+          setDepartments(merged);
         }
       } catch {
         // Ignore transient fetch errors for filter dropdown
@@ -173,8 +183,8 @@ export function MemberListPage() {
       <div className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 className="text-xl font-semibold text-[#1F2937]">Library Members</h2>
-            <p className="text-sm text-[#6B7280] mt-0.5">
+            <h2 className="text-xl font-bold text-[#111827]">Library Members</h2>
+            <p className="text-sm text-[#374151] mt-0.5">
               Organize patrons by UG/PG program level and department, and track borrowing &amp; fines.
             </p>
           </div>
@@ -200,7 +210,7 @@ export function MemberListPage() {
         <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm p-4">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
             <div className="md:col-span-4 relative">
-              <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#374151] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchInput}
@@ -210,7 +220,7 @@ export function MemberListPage() {
                 }}
                 placeholder="Search ID, name, email, or department..."
                 aria-label="Search members"
-                className="w-full pl-10 pr-9 py-2.5 rounded-lg border border-[#E5E7EB] text-sm text-[#1F2937] focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
+                className="w-full pl-10 pr-9 py-2.5 rounded-lg border border-[#E5E7EB] text-sm text-[#111827] focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
               />
               {searchInput && (
                 <button
@@ -220,7 +230,7 @@ export function MemberListPage() {
                     setSearchInput('');
                   }}
                   aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#1F2937] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#374151] hover:text-[#111827] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -232,18 +242,20 @@ export function MemberListPage() {
                 value={selectedProgramLevel}
                 onChange={(e) => handleProgramLevelChange(e.target.value)}
                 aria-label="Filter by program level"
-                className="w-full px-3 py-2.5 rounded-lg border border-[#E5E7EB] text-sm text-[#1F2937] bg-white focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
+                className="w-full px-3 py-2.5 rounded-lg border border-[#E5E7EB] text-sm text-[#111827] bg-white focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
               >
                 <option value="">All Levels</option>
                 <option value="UG">UG</option>
                 <option value="PG">PG</option>
+                <option value="PhD">PhD</option>
+                <option value="Diploma">Diploma</option>
                 <option value="Faculty">Faculty</option>
                 <option value="Other">Other</option>
               </select>
             </div>
 
             <div className="md:col-span-3 relative">
-              <Filter className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Filter className="w-4 h-4 text-[#374151] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <select
                 value={selectedDepartment}
                 onChange={(e) => {
@@ -252,7 +264,7 @@ export function MemberListPage() {
                   setPage(1);
                 }}
                 aria-label="Filter by department"
-                className="w-full pl-10 pr-3 py-2.5 rounded-lg border border-[#E5E7EB] text-sm text-[#1F2937] bg-white focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
+                className="w-full pl-10 pr-3 py-2.5 rounded-lg border border-[#E5E7EB] text-sm text-[#111827] bg-white focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
               >
                 <option value="">All Departments</option>
                 {departments.map((dept) => (
@@ -272,7 +284,7 @@ export function MemberListPage() {
                   setPage(1);
                 }}
                 aria-label="Filter by membership status"
-                className="w-full px-3 py-2.5 rounded-lg border border-[#E5E7EB] text-sm text-[#1F2937] bg-white focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
+                className="w-full px-3 py-2.5 rounded-lg border border-[#E5E7EB] text-sm text-[#111827] bg-white focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
               >
                 <option value="">All Statuses</option>
                 <option value="active">Active</option>
@@ -286,7 +298,7 @@ export function MemberListPage() {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="w-full md:w-auto px-3 py-2.5 rounded-lg border border-[#E5E7EB] text-xs font-medium text-[#6B7280] hover:text-[#1F2937] hover:bg-[#F8F7F2] cursor-pointer"
+                  className="w-full md:w-auto px-3 py-2.5 rounded-lg border border-[#E5E7EB] text-xs font-medium text-[#374151] hover:text-[#111827] hover:bg-[#F8F7F2] cursor-pointer"
                 >
                   Reset
                 </button>
@@ -298,7 +310,7 @@ export function MemberListPage() {
         {/* Members Table */}
         <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm overflow-hidden">
           {isLoading ? (
-            <div className="py-16 flex flex-col items-center justify-center gap-3 text-[#6B7280]">
+            <div className="py-16 flex flex-col items-center justify-center gap-3 text-[#374151]">
               <Loader2 className="w-7 h-7 animate-spin text-[#047857]" />
               <p className="text-sm">Loading members...</p>
             </div>
@@ -307,8 +319,8 @@ export function MemberListPage() {
               <div className="w-12 h-12 rounded-full bg-[#D1FAE5] text-[#047857] flex items-center justify-center mx-auto mb-3">
                 <Users className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-semibold text-[#1F2937]">No members found</h3>
-              <p className="text-sm text-[#6B7280] mt-1 max-w-md mx-auto">
+              <h3 className="text-base font-bold text-[#111827]">No members found</h3>
+              <p className="text-sm text-[#374151] mt-1 max-w-md mx-auto">
                 {hasActiveFilters
                   ? 'No member records match your search, level, department, or status filter.'
                   : 'No library members have been registered yet.'}
@@ -317,7 +329,7 @@ export function MemberListPage() {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#E5E7EB] text-sm font-medium text-[#1F2937] hover:bg-[#F8F7F2] cursor-pointer"
+                  className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#E5E7EB] text-sm font-medium text-[#111827] hover:bg-[#F8F7F2] cursor-pointer"
                 >
                   Clear Filters
                 </button>
@@ -336,7 +348,7 @@ export function MemberListPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+                    <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#374151]">
                       <th className="py-3.5 px-4">ID</th>
                       <th className="py-3.5 px-4">Member</th>
                       <th className="py-3.5 px-4">Program &amp; Department</th>
@@ -356,39 +368,39 @@ export function MemberListPage() {
                           key={member.member_id}
                           className="hover:bg-[#F8F7F2]/60 transition-colors"
                         >
-                          <td className="py-3.5 px-4 font-medium text-[#6B7280]">
+                          <td className="py-3.5 px-4 font-medium text-[#374151]">
                             #{member.member_id}
                           </td>
                           <td className="py-3.5 px-4">
                             <Link
                               to={`/members/${member.member_id}`}
-                              className="font-semibold text-[#1F2937] hover:text-[#047857] block"
+                              className="font-semibold text-[#111827] hover:text-[#047857] block"
                             >
                               {member.full_name}
                             </Link>
-                            <span className="text-xs text-[#6B7280]">{member.email}</span>
+                            <span className="text-xs text-[#374151]">{member.email}</span>
                           </td>
                           <td className="py-3.5 px-4">
                             <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-[#D1FAE5] text-[#064E3B] mr-1.5">
                               {member.program_level}
                             </span>
-                            <span className="text-sm text-[#1F2937]">{member.department}</span>
+                            <span className="text-sm text-[#111827]">{member.department}</span>
                             {member.designation && (
-                              <span className="block text-xs text-[#6B7280] mt-0.5">
+                              <span className="block text-xs text-[#374151] mt-0.5">
                                 {member.designation}
                               </span>
                             )}
                           </td>
-                          <td className="py-3.5 px-4 text-[#1F2937]">{member.phone_number}</td>
-                          <td className="py-3.5 px-4 text-[#6B7280]">
+                          <td className="py-3.5 px-4 text-[#111827]">{member.phone_number}</td>
+                          <td className="py-3.5 px-4 text-[#374151]">
                             {formatDate(member.registration_date)}
                           </td>
-                          <td className="py-3.5 px-4 font-medium text-[#1F2937]">
+                          <td className="py-3.5 px-4 font-medium text-[#111827]">
                             {member.active_issues_count}
                           </td>
                           <td
                             className={`py-3.5 px-4 font-medium ${
-                              hasFine ? 'text-[#DC2626]' : 'text-[#1F2937]'
+                              hasFine ? 'text-[#DC2626]' : 'text-[#111827]'
                             }`}
                           >
                             {formatCurrency(member.outstanding_fine)}
@@ -408,7 +420,7 @@ export function MemberListPage() {
                                 to={`/members/${member.member_id}`}
                                 title="View Member Profile"
                                 aria-label={`View ${member.full_name}`}
-                                className="p-2 rounded-lg text-[#6B7280] hover:text-[#047857] hover:bg-[#D1FAE5]/50 transition-colors"
+                                className="p-2 rounded-lg text-[#374151] hover:text-[#047857] hover:bg-[#D1FAE5]/50 transition-colors"
                               >
                                 <Eye className="w-4 h-4" />
                               </Link>
@@ -416,7 +428,7 @@ export function MemberListPage() {
                                 to={`/members/${member.member_id}/edit`}
                                 title="Edit Member"
                                 aria-label={`Edit ${member.full_name}`}
-                                className="p-2 rounded-lg text-[#6B7280] hover:text-[#047857] hover:bg-[#D1FAE5]/50 transition-colors"
+                                className="p-2 rounded-lg text-[#374151] hover:text-[#047857] hover:bg-[#D1FAE5]/50 transition-colors"
                               >
                                 <Pencil className="w-4 h-4" />
                               </Link>
@@ -425,7 +437,7 @@ export function MemberListPage() {
                                 onClick={() => setMemberToDelete(member)}
                                 title="Delete Member"
                                 aria-label={`Delete ${member.full_name}`}
-                                className="p-2 rounded-lg text-[#6B7280] hover:text-[#DC2626] hover:bg-red-50 transition-colors cursor-pointer"
+                                className="p-2 rounded-lg text-[#374151] hover:text-[#DC2626] hover:bg-red-50 transition-colors cursor-pointer"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>

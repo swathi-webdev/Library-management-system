@@ -13,26 +13,26 @@ import {
   X,
 } from 'lucide-react';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { DepartmentQuickModal } from '../../components/DepartmentQuickModal';
 import { NotificationBanner } from '../../components/NotificationBanner';
 import { DashboardLayout } from '../../layouts/DashboardLayout';
 import {
   createMasterCategory,
-  createMasterDepartment,
   createMasterDesignation,
   deleteMasterCategory,
   deleteMasterDepartment,
   deleteMasterDesignation,
   fetchMastersOverview,
   updateMasterCategory,
-  updateMasterDepartment,
   updateMasterDesignation,
 } from '../../services/masterService';
 
 const SUBPAGE_CONFIG = {
   departments: {
-    pageTitle: 'Departments Master',
-    heading: 'Departments Master',
-    subtitle: 'Manage academic departments (e.g., Computer Science, Commerce, Physics) for member registration.',
+    pageTitle: 'Departments & Courses Master',
+    heading: 'UG / PG Departments & Courses Master',
+    subtitle:
+      'Manage degree courses by program level (UG: B.Sc, B.Com, BCA · PG: M.Sc, M.Com, MCA) for member registration.',
   },
   designations: {
     pageTitle: 'Designations Master',
@@ -63,6 +63,7 @@ export function MastersPage({ section = 'departments' }) {
   const [notification, setNotification] = useState(null);
 
   // Modal editor state shared across Departments, Designations, and Categories subpages
+  const [deptLevelFilter, setDeptLevelFilter] = useState('');
   const [modalMode, setModalMode] = useState(null); // { type, item }
   const [formState, setFormState] = useState({});
   const [modalError, setModalError] = useState('');
@@ -108,7 +109,7 @@ export function MastersPage({ section = 'departments' }) {
   const openCreateModal = (type) => {
     setModalError('');
     if (type === 'departments') {
-      setFormState({ name: '', code: '', description: '', is_active: true });
+      setFormState({ name: '', program_level: 'UG', code: '', description: '', is_active: true });
     } else if (type === 'designations') {
       setFormState({
         name: '',
@@ -128,6 +129,7 @@ export function MastersPage({ section = 'departments' }) {
     if (type === 'departments') {
       setFormState({
         name: item.name,
+        program_level: item.program_level || 'UG',
         code: item.code || '',
         description: item.description || '',
         is_active: item.is_active,
@@ -170,6 +172,7 @@ export function MastersPage({ section = 'departments' }) {
       if (type === 'departments') {
         const payload = {
           name: trimmedName,
+          program_level: formState.program_level || 'UG',
           code: (formState.code || '').trim() || null,
           description: (formState.description || '').trim() || null,
           is_active: Boolean(formState.is_active),
@@ -288,9 +291,9 @@ export function MastersPage({ section = 'departments' }) {
           <div>
             <div className="flex items-center gap-2">
               <Layers className="w-5 h-5 text-[#047857]" />
-              <h2 className="text-xl font-semibold text-[#1F2937]">{meta.heading}</h2>
+              <h2 className="text-xl font-bold text-[#111827]">{meta.heading}</h2>
             </div>
-            <p className="text-sm text-[#6B7280] mt-0.5">{meta.subtitle}</p>
+            <p className="text-sm text-[#374151] mt-0.5">{meta.subtitle}</p>
           </div>
 
           <button
@@ -320,14 +323,14 @@ export function MastersPage({ section = 'departments' }) {
                 className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
                   section === item.id
                     ? 'bg-[#047857] text-white'
-                    : 'text-[#6B7280] hover:bg-[#F8F7F2] hover:text-[#1F2937]'
+                    : 'text-[#374151] hover:bg-[#F8F7F2] hover:text-[#111827]'
                 }`}
               >
                 <TabIcon className="w-3.5 h-3.5" />
                 <span>{item.label}</span>
                 <span
                   className={`px-1.5 py-0.5 rounded text-[11px] ${
-                    section === item.id ? 'bg-white/20 text-white' : 'bg-[#F8F7F2] text-[#1F2937]'
+                    section === item.id ? 'bg-white/20 text-white' : 'bg-[#F8F7F2] text-[#111827]'
                   }`}
                 >
                   {item.count}
@@ -346,85 +349,126 @@ export function MastersPage({ section = 'departments' }) {
         )}
 
         {isLoading ? (
-          <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm py-16 flex flex-col items-center justify-center gap-3 text-[#6B7280]">
+          <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm py-16 flex flex-col items-center justify-center gap-3 text-[#374151]">
             <Loader2 className="w-7 h-7 animate-spin text-[#047857]" />
             <p className="text-sm">Loading master data...</p>
           </div>
         ) : (
           <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm overflow-hidden">
             {section === 'departments' ? (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-sm">
-                  <thead>
-                    <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
-                      <th className="py-3.5 px-4">Code</th>
-                      <th className="py-3.5 px-4">Department Name</th>
-                      <th className="py-3.5 px-4">Description</th>
-                      <th className="py-3.5 px-4">Members</th>
-                      <th className="py-3.5 px-4">Status</th>
-                      <th className="py-3.5 px-4 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#E5E7EB]">
-                    {departments.map((dept) => (
-                      <tr key={dept.department_id} className="hover:bg-[#F8F7F2]/60">
-                        <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#047857]">
-                          {dept.code || '-'}
-                        </td>
-                        <td className="py-3.5 px-4 font-semibold text-[#1F2937]">{dept.name}</td>
-                        <td className="py-3.5 px-4 text-xs text-[#6B7280]">
-                          {dept.description || '-'}
-                        </td>
-                        <td className="py-3.5 px-4 font-medium text-[#1F2937]">
-                          {dept.member_count}
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <span
-                            className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                              dept.is_active
-                                ? 'bg-[#D1FAE5] text-[#064E3B]'
-                                : 'bg-gray-100 text-[#6B7280]'
-                            }`}
-                          >
-                            {dept.is_active ? 'Active' : 'Inactive'}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <div className="flex items-center justify-end gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => openEditModal('departments', dept)}
-                              className="p-2 rounded-lg text-[#6B7280] hover:text-[#047857] hover:bg-[#D1FAE5]/50 cursor-pointer"
-                              title="Edit Department"
-                            >
-                              <Pencil className="w-4 h-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setDeleteTarget({
-                                  type: 'departments',
-                                  id: dept.department_id,
-                                  label: dept.name,
-                                })
-                              }
-                              className="p-2 rounded-lg text-[#6B7280] hover:text-[#DC2626] hover:bg-red-50 cursor-pointer"
-                              title="Delete Department"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
+              <div>
+                <div className="px-4 py-3 border-b border-[#E5E7EB] bg-[#F8F7F2]/60 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-[#374151]">
+                    Filter by Program Level:
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { value: '', label: 'All Levels' },
+                      { value: 'UG', label: 'UG (B.Sc / B.Com / BCA)' },
+                      { value: 'PG', label: 'PG (M.Sc / M.Com / MCA)' },
+                      { value: 'PhD', label: 'PhD (Ph.D)' },
+                      { value: 'Diploma', label: 'Diploma (DCA / PGDCA)' },
+                      { value: 'Faculty', label: 'Faculty' },
+                      { value: 'Other', label: 'Other' },
+                    ].map((lvl) => (
+                      <button
+                        key={lvl.value || 'all'}
+                        type="button"
+                        onClick={() => setDeptLevelFilter(lvl.value)}
+                        className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                          deptLevelFilter === lvl.value
+                            ? 'bg-[#047857] text-white'
+                            : 'bg-white border border-[#E5E7EB] text-[#374151] hover:text-[#111827]'
+                        }`}
+                      >
+                        {lvl.label}
+                      </button>
                     ))}
-                  </tbody>
-                </table>
+                  </div>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-sm">
+                    <thead>
+                      <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#374151]">
+                        <th className="py-3.5 px-4">Code</th>
+                        <th className="py-3.5 px-4">Level</th>
+                        <th className="py-3.5 px-4">Course / Department</th>
+                        <th className="py-3.5 px-4">Description</th>
+                        <th className="py-3.5 px-4">Members</th>
+                        <th className="py-3.5 px-4">Status</th>
+                        <th className="py-3.5 px-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E5E7EB]">
+                      {departments
+                        .filter(
+                          (dept) => !deptLevelFilter || dept.program_level === deptLevelFilter
+                        )
+                        .map((dept) => (
+                          <tr key={dept.department_id} className="hover:bg-[#F8F7F2]/60">
+                            <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#047857]">
+                              {dept.code || '-'}
+                            </td>
+                            <td className="py-3.5 px-4">
+                              <span className="inline-flex px-2 py-0.5 rounded text-xs font-semibold bg-[#D1FAE5] text-[#064E3B]">
+                                {dept.program_level || 'UG'}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-4 font-semibold text-[#111827]">{dept.name}</td>
+                            <td className="py-3.5 px-4 text-xs text-[#374151]">
+                              {dept.description || '-'}
+                            </td>
+                            <td className="py-3.5 px-4 font-medium text-[#111827]">
+                              {dept.member_count}
+                            </td>
+                            <td className="py-3.5 px-4">
+                              <span
+                                className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                                  dept.is_active
+                                    ? 'bg-[#D1FAE5] text-[#064E3B]'
+                                    : 'bg-gray-100 text-[#374151]'
+                                }`}
+                              >
+                                {dept.is_active ? 'Active' : 'Inactive'}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-4">
+                              <div className="flex items-center justify-end gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => openEditModal('departments', dept)}
+                                  className="p-2 rounded-lg text-[#374151] hover:text-[#047857] hover:bg-[#D1FAE5]/50 cursor-pointer"
+                                  title="Edit Department"
+                                >
+                                  <Pencil className="w-4 h-4" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setDeleteTarget({
+                                      type: 'departments',
+                                      id: dept.department_id,
+                                      label: dept.name,
+                                    })
+                                  }
+                                  className="p-2 rounded-lg text-[#374151] hover:text-[#DC2626] hover:bg-red-50 cursor-pointer"
+                                  title="Delete Department"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             ) : section === 'designations' ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+                    <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#374151]">
                       <th className="py-3.5 px-4">Designation</th>
                       <th className="py-3.5 px-4">Program Level</th>
                       <th className="py-3.5 px-4">Max Books</th>
@@ -437,15 +481,15 @@ export function MastersPage({ section = 'departments' }) {
                   <tbody className="divide-y divide-[#E5E7EB]">
                     {designations.map((desig) => (
                       <tr key={desig.designation_id} className="hover:bg-[#F8F7F2]/60">
-                        <td className="py-3.5 px-4 font-semibold text-[#1F2937]">{desig.name}</td>
+                        <td className="py-3.5 px-4 font-semibold text-[#111827]">{desig.name}</td>
                         <td className="py-3.5 px-4">
                           <span className="inline-flex px-2.5 py-0.5 rounded text-xs font-semibold bg-[#D1FAE5] text-[#064E3B]">
                             {desig.program_level}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-[#1F2937]">{desig.max_books_allowed}</td>
-                        <td className="py-3.5 px-4 text-[#1F2937]">{desig.loan_days} days</td>
-                        <td className="py-3.5 px-4 font-medium text-[#1F2937]">
+                        <td className="py-3.5 px-4 text-[#111827]">{desig.max_books_allowed}</td>
+                        <td className="py-3.5 px-4 text-[#111827]">{desig.loan_days} days</td>
+                        <td className="py-3.5 px-4 font-medium text-[#111827]">
                           {desig.member_count}
                         </td>
                         <td className="py-3.5 px-4">
@@ -453,7 +497,7 @@ export function MastersPage({ section = 'departments' }) {
                             className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium ${
                               desig.is_active
                                 ? 'bg-[#D1FAE5] text-[#064E3B]'
-                                : 'bg-gray-100 text-[#6B7280]'
+                                : 'bg-gray-100 text-[#374151]'
                             }`}
                           >
                             {desig.is_active ? 'Active' : 'Inactive'}
@@ -464,7 +508,7 @@ export function MastersPage({ section = 'departments' }) {
                             <button
                               type="button"
                               onClick={() => openEditModal('designations', desig)}
-                              className="p-2 rounded-lg text-[#6B7280] hover:text-[#047857] hover:bg-[#D1FAE5]/50 cursor-pointer"
+                              className="p-2 rounded-lg text-[#374151] hover:text-[#047857] hover:bg-[#D1FAE5]/50 cursor-pointer"
                               title="Edit Designation"
                             >
                               <Pencil className="w-4 h-4" />
@@ -478,7 +522,7 @@ export function MastersPage({ section = 'departments' }) {
                                   label: desig.name,
                                 })
                               }
-                              className="p-2 rounded-lg text-[#6B7280] hover:text-[#DC2626] hover:bg-red-50 cursor-pointer"
+                              className="p-2 rounded-lg text-[#374151] hover:text-[#DC2626] hover:bg-red-50 cursor-pointer"
                               title="Delete Designation"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -494,7 +538,7 @@ export function MastersPage({ section = 'departments' }) {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+                    <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#374151]">
                       <th className="py-3.5 px-4">Category Name</th>
                       <th className="py-3.5 px-4">Shelf Prefix</th>
                       <th className="py-3.5 px-4">Description</th>
@@ -506,7 +550,7 @@ export function MastersPage({ section = 'departments' }) {
                   <tbody className="divide-y divide-[#E5E7EB]">
                     {categories.map((cat) => (
                       <tr key={cat.category_id} className="hover:bg-[#F8F7F2]/60">
-                        <td className="py-3.5 px-4 font-semibold text-[#1F2937]">
+                        <td className="py-3.5 px-4 font-semibold text-[#111827]">
                           <span className="inline-flex items-center gap-2">
                             <BookOpen className="w-4 h-4 text-[#047857]" />
                             {cat.name}
@@ -515,16 +559,16 @@ export function MastersPage({ section = 'departments' }) {
                         <td className="py-3.5 px-4 font-mono text-xs text-[#047857]">
                           {cat.shelf_prefix || '-'}
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-[#6B7280]">
+                        <td className="py-3.5 px-4 text-xs text-[#374151]">
                           {cat.description || '-'}
                         </td>
-                        <td className="py-3.5 px-4 font-medium text-[#1F2937]">{cat.book_count}</td>
+                        <td className="py-3.5 px-4 font-medium text-[#111827]">{cat.book_count}</td>
                         <td className="py-3.5 px-4">
                           <span
                             className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium ${
                               cat.is_active
                                 ? 'bg-[#D1FAE5] text-[#064E3B]'
-                                : 'bg-gray-100 text-[#6B7280]'
+                                : 'bg-gray-100 text-[#374151]'
                             }`}
                           >
                             {cat.is_active ? 'Active' : 'Inactive'}
@@ -535,7 +579,7 @@ export function MastersPage({ section = 'departments' }) {
                             <button
                               type="button"
                               onClick={() => openEditModal('categories', cat)}
-                              className="p-2 rounded-lg text-[#6B7280] hover:text-[#047857] hover:bg-[#D1FAE5]/50 cursor-pointer"
+                              className="p-2 rounded-lg text-[#374151] hover:text-[#047857] hover:bg-[#D1FAE5]/50 cursor-pointer"
                               title="Edit Category"
                             >
                               <Pencil className="w-4 h-4" />
@@ -549,7 +593,7 @@ export function MastersPage({ section = 'departments' }) {
                                   label: cat.name,
                                 })
                               }
-                              className="p-2 rounded-lg text-[#6B7280] hover:text-[#DC2626] hover:bg-red-50 cursor-pointer"
+                              className="p-2 rounded-lg text-[#374151] hover:text-[#DC2626] hover:bg-red-50 cursor-pointer"
                               title="Delete Category"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -566,8 +610,26 @@ export function MastersPage({ section = 'departments' }) {
         )}
       </div>
 
-      {/* Add / Edit Master Modal */}
-      {modalMode && (
+      {/* Department Add/Edit Modal with UG / PG / PhD / Diploma / Faculty / Other suggestions */}
+      {modalMode && modalMode.type === 'departments' && (
+        <DepartmentQuickModal
+          initialItem={modalMode.item}
+          defaultProgramLevel={deptLevelFilter || 'UG'}
+          onSaved={(saved, isEdit) => {
+            setNotification({
+              type: 'success',
+              message: `${isEdit ? 'Updated' : 'Created'} "${saved.name}" (${saved.program_level}) successfully.`,
+            });
+            setModalMode(null);
+            setIsLoading(true);
+            setReloadTick((prev) => prev + 1);
+          }}
+          onClose={() => setModalMode(null)}
+        />
+      )}
+
+      {/* Designation / Category Add & Edit Modal */}
+      {modalMode && modalMode.type !== 'departments' && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
           role="dialog"
@@ -575,7 +637,7 @@ export function MastersPage({ section = 'departments' }) {
         >
           <div className="w-full max-w-md bg-white rounded-xl border border-[#E5E7EB] shadow-lg overflow-hidden animate-modal-enter">
             <div className="px-6 py-4 border-b border-[#E5E7EB] flex items-center justify-between">
-              <h3 className="text-base font-semibold text-[#1F2937]">
+              <h3 className="text-base font-bold text-[#111827]">
                 {modalMode.item ? 'Edit' : 'Add'}{' '}
                 {modalMode.type === 'departments'
                   ? 'Department'
@@ -586,7 +648,7 @@ export function MastersPage({ section = 'departments' }) {
               <button
                 type="button"
                 onClick={() => setModalMode(null)}
-                className="p-1 rounded text-[#6B7280] hover:text-[#1F2937] cursor-pointer"
+                className="p-1 rounded text-[#374151] hover:text-[#111827] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -602,7 +664,7 @@ export function MastersPage({ section = 'departments' }) {
               )}
 
               <div>
-                <label className="block text-sm font-medium text-[#1F2937] mb-1">
+                <label className="block text-sm font-medium text-[#111827] mb-1">
                   Name <span className="text-[#DC2626]">*</span>
                 </label>
                 <input
@@ -611,7 +673,7 @@ export function MastersPage({ section = 'departments' }) {
                   onChange={(e) => setFormState((prev) => ({ ...prev, name: e.target.value }))}
                   placeholder={
                     modalMode.type === 'departments'
-                      ? 'e.g., Computer Science'
+                      ? 'e.g., B.Sc Computer Science or M.Sc Physics'
                       : modalMode.type === 'designations'
                         ? 'e.g., PG Student'
                         : 'e.g., Artificial Intelligence'
@@ -621,24 +683,9 @@ export function MastersPage({ section = 'departments' }) {
               </div>
 
               {modalMode.type === 'departments' && (
-                <div>
-                  <label className="block text-sm font-medium text-[#1F2937] mb-1">
-                    Short Code
-                  </label>
-                  <input
-                    type="text"
-                    value={formState.code || ''}
-                    onChange={(e) => setFormState((prev) => ({ ...prev, code: e.target.value }))}
-                    placeholder="e.g., CS"
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] text-sm font-mono uppercase focus:outline-none focus:border-[#047857]"
-                  />
-                </div>
-              )}
-
-              {modalMode.type === 'designations' && (
-                <>
+                <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-[#1F2937] mb-1">
+                    <label className="block text-sm font-medium text-[#111827] mb-1">
                       Program Level
                     </label>
                     <select
@@ -650,6 +697,44 @@ export function MastersPage({ section = 'departments' }) {
                     >
                       <option value="UG">UG</option>
                       <option value="PG">PG</option>
+                      <option value="PhD">PhD</option>
+                      <option value="Diploma">Diploma</option>
+                      <option value="Faculty">Faculty</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-[#111827] mb-1">
+                      Short Code
+                    </label>
+                    <input
+                      type="text"
+                      value={formState.code || ''}
+                      onChange={(e) => setFormState((prev) => ({ ...prev, code: e.target.value }))}
+                      placeholder="e.g., BSC-CS"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] text-sm font-mono uppercase focus:outline-none focus:border-[#047857]"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {modalMode.type === 'designations' && (
+                <>
+                  <div>
+                    <label className="block text-sm font-medium text-[#111827] mb-1">
+                      Program Level
+                    </label>
+                    <select
+                      value={formState.program_level || 'UG'}
+                      onChange={(e) =>
+                        setFormState((prev) => ({ ...prev, program_level: e.target.value }))
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] text-sm bg-white focus:outline-none focus:border-[#047857]"
+                    >
+                      <option value="UG">UG</option>
+                      <option value="PG">PG</option>
+                      <option value="PhD">PhD</option>
+                      <option value="Diploma">Diploma</option>
                       <option value="Faculty">Faculty</option>
                       <option value="Other">Other</option>
                     </select>
@@ -657,7 +742,7 @@ export function MastersPage({ section = 'departments' }) {
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-sm font-medium text-[#1F2937] mb-1">
+                      <label className="block text-sm font-medium text-[#111827] mb-1">
                         Max Books
                       </label>
                       <input
@@ -672,7 +757,7 @@ export function MastersPage({ section = 'departments' }) {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-[#1F2937] mb-1">
+                      <label className="block text-sm font-medium text-[#111827] mb-1">
                         Loan Days
                       </label>
                       <input
@@ -692,7 +777,7 @@ export function MastersPage({ section = 'departments' }) {
 
               {modalMode.type === 'categories' && (
                 <div>
-                  <label className="block text-sm font-medium text-[#1F2937] mb-1">
+                  <label className="block text-sm font-medium text-[#111827] mb-1">
                     Shelf Prefix
                   </label>
                   <input
@@ -709,7 +794,7 @@ export function MastersPage({ section = 'departments' }) {
 
               {modalMode.type !== 'designations' && (
                 <div>
-                  <label className="block text-sm font-medium text-[#1F2937] mb-1">
+                  <label className="block text-sm font-medium text-[#111827] mb-1">
                     Description
                   </label>
                   <input
@@ -724,7 +809,7 @@ export function MastersPage({ section = 'departments' }) {
                 </div>
               )}
 
-              <label className="inline-flex items-center gap-2 text-sm text-[#1F2937] cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-sm text-[#111827] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={Boolean(formState.is_active)}
@@ -741,7 +826,7 @@ export function MastersPage({ section = 'departments' }) {
                   type="button"
                   onClick={() => setModalMode(null)}
                   disabled={isSaving}
-                  className="px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white text-sm font-medium text-[#1F2937] hover:bg-[#F8F7F2] cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white text-sm font-medium text-[#111827] hover:bg-[#F8F7F2] cursor-pointer"
                 >
                   Cancel
                 </button>

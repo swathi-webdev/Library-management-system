@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     jwt_secret_key: str = ""
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
+    # Use "lax" for localhost/same-origin proxy, or "none" when Frontend & Backend are on different HTTPS domains
+    cookie_samesite: str = "lax"
 
     # Seed defaults read exclusively by scripts/seed_admin.py
     initial_admin_username: str = "admin"

@@ -35,22 +35,20 @@ class AuthResponse(BaseModel):
     user: UserProfile
 
 
-class ChangePasswordRequest(BaseModel):
-    """Payload for changing the currently authenticated user's password."""
+class CreateAdminRequest(BaseModel):
+    """Payload for creating a new administrator account (requires existing admin JWT)."""
 
-    current_password: str = Field(..., min_length=1, max_length=128)
-    # Enforce at least 8 characters for new admin passwords
-    new_password: str = Field(..., min_length=8, max_length=128)
+    username: str = Field(..., min_length=3, max_length=50, pattern=r"^[A-Za-z0-9_.-]+$")
+    full_name: str = Field(..., min_length=2, max_length=100)
+    email: Optional[str] = Field(default=None, max_length=120)
+    password: str = Field(..., min_length=8, max_length=128)
     confirm_password: str = Field(..., min_length=8, max_length=128)
 
     @model_validator(mode="after")
-    def validate_passwords_match(self) -> "ChangePasswordRequest":
-        """Ensure new password confirmation matches and differs from current password."""
-        # Compare confirmation and ensure the admin does not reuse the old password
-        if self.new_password != self.confirm_password:
-            raise ValueError("New password and confirmation password do not match.")
-        if self.new_password == self.current_password:
-            raise ValueError("New password must be different from your current password.")
+    def validate_admin_passwords(self) -> "CreateAdminRequest":
+        """Ensure new admin confirmation password matches."""
+        if self.password != self.confirm_password:
+            raise ValueError("Password and confirmation password do not match.")
         return self
 
 

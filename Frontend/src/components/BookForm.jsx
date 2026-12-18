@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Loader2, Save, ScanBarcode } from 'lucide-react';
+import { Loader2, Plus, Save, ScanBarcode } from 'lucide-react';
 import { fetchMasterCategories } from '../services/masterService';
 import { BarcodeScannerModal } from './BarcodeScannerModal';
+import { CategoryQuickModal } from './CategoryQuickModal';
 import { NotificationBanner } from './NotificationBanner';
 
 const COMMON_CATEGORIES = [
@@ -48,6 +49,7 @@ export function BookForm({
 
   const [isAvailableManuallyEdited, setIsAvailableManuallyEdited] = useState(isEditMode);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [masterCategories, setMasterCategories] = useState([]);
   const [fieldErrors, setFieldErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -166,7 +168,7 @@ export function BookForm({
   };
 
   const inputClass = (hasError) =>
-    `w-full px-3.5 py-2.5 rounded-lg border text-sm text-[#1F2937] bg-white focus:outline-none focus:ring-2 transition-colors ${
+    `w-full px-3.5 py-2.5 rounded-lg border text-sm text-[#111827] bg-white focus:outline-none focus:ring-2 transition-colors ${
       hasError
         ? 'border-[#DC2626] focus:ring-red-200'
         : 'border-[#E5E7EB] focus:border-[#047857] focus:ring-[#D1FAE5]'
@@ -181,7 +183,7 @@ export function BookForm({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
-            <label htmlFor="isbn" className="block text-sm font-medium text-[#1F2937] mb-1.5">
+            <label htmlFor="isbn" className="block text-sm font-medium text-[#111827] mb-1.5">
               ISBN <span className="text-[#DC2626]">*</span>
             </label>
             <input
@@ -196,7 +198,7 @@ export function BookForm({
           </div>
 
           <div>
-            <label htmlFor="barcode" className="block text-sm font-medium text-[#1F2937] mb-1.5">
+            <label htmlFor="barcode" className="block text-sm font-medium text-[#111827] mb-1.5">
               Library Barcode
             </label>
             <div className="flex gap-2">
@@ -222,15 +224,26 @@ export function BookForm({
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label htmlFor="category" className="block text-sm font-medium text-[#1F2937]">
+              <label htmlFor="category" className="block text-sm font-medium text-[#111827]">
                 Category (Master) <span className="text-[#DC2626]">*</span>
               </label>
-              <Link
-                to="/masters/categories"
-                className="text-xs font-medium text-[#047857] hover:underline"
-              >
-                Manage
-              </Link>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsCategoryModalOpen(true)}
+                  title="Add new Book Category"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#D1FAE5] hover:bg-[#6EE7B7]/60 text-[#064E3B] text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add</span>
+                </button>
+                <Link
+                  to="/masters/categories"
+                  className="text-xs font-medium text-[#047857] hover:underline"
+                >
+                  Manage
+                </Link>
+              </div>
             </div>
           <input
             id="category"
@@ -255,7 +268,7 @@ export function BookForm({
         </div>
 
         <div className="md:col-span-2">
-          <label htmlFor="title" className="block text-sm font-medium text-[#1F2937] mb-1.5">
+          <label htmlFor="title" className="block text-sm font-medium text-[#111827] mb-1.5">
             Book Title <span className="text-[#DC2626]">*</span>
           </label>
           <input
@@ -270,7 +283,7 @@ export function BookForm({
         </div>
 
         <div>
-          <label htmlFor="author" className="block text-sm font-medium text-[#1F2937] mb-1.5">
+          <label htmlFor="author" className="block text-sm font-medium text-[#111827] mb-1.5">
             Author <span className="text-[#DC2626]">*</span>
           </label>
           <input
@@ -287,7 +300,7 @@ export function BookForm({
         </div>
 
         <div>
-          <label htmlFor="publisher" className="block text-sm font-medium text-[#1F2937] mb-1.5">
+          <label htmlFor="publisher" className="block text-sm font-medium text-[#111827] mb-1.5">
             Publisher
           </label>
           <input
@@ -303,7 +316,7 @@ export function BookForm({
         <div>
           <label
             htmlFor="published_year"
-            className="block text-sm font-medium text-[#1F2937] mb-1.5"
+            className="block text-sm font-medium text-[#111827] mb-1.5"
           >
             Published Year
           </label>
@@ -325,7 +338,7 @@ export function BookForm({
         <div>
           <label
             htmlFor="shelf_location"
-            className="block text-sm font-medium text-[#1F2937] mb-1.5"
+            className="block text-sm font-medium text-[#111827] mb-1.5"
           >
             Shelf Location
           </label>
@@ -342,7 +355,7 @@ export function BookForm({
         <div>
           <label
             htmlFor="total_quantity"
-            className="block text-sm font-medium text-[#1F2937] mb-1.5"
+            className="block text-sm font-medium text-[#111827] mb-1.5"
           >
             Total Quantity <span className="text-[#DC2626]">*</span>
           </label>
@@ -362,7 +375,7 @@ export function BookForm({
         <div>
           <label
             htmlFor="available_quantity"
-            className="block text-sm font-medium text-[#1F2937] mb-1.5"
+            className="block text-sm font-medium text-[#111827] mb-1.5"
           >
             Available Quantity <span className="text-[#DC2626]">*</span>
           </label>
@@ -378,7 +391,7 @@ export function BookForm({
             className={inputClass(fieldErrors.available_quantity)}
           />
           {isEditMode && activeIssuedCount > 0 && (
-            <p className="mt-1 text-xs text-[#6B7280]">
+            <p className="mt-1 text-xs text-[#374151]">
               {activeIssuedCount} copy/copies are currently issued to members.
             </p>
           )}
@@ -388,7 +401,7 @@ export function BookForm({
         </div>
 
         <div className="md:col-span-2">
-          <label htmlFor="description" className="block text-sm font-medium text-[#1F2937] mb-1.5">
+          <label htmlFor="description" className="block text-sm font-medium text-[#111827] mb-1.5">
             Description
           </label>
           <textarea
@@ -407,7 +420,7 @@ export function BookForm({
           type="button"
           onClick={onCancel}
           disabled={isSubmitting}
-          className="px-4 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm font-medium text-[#1F2937] hover:bg-[#F8F7F2] disabled:opacity-60 cursor-pointer"
+          className="px-4 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm font-medium text-[#111827] hover:bg-[#F8F7F2] disabled:opacity-60 cursor-pointer"
         >
           Cancel
         </button>
@@ -440,6 +453,19 @@ export function BookForm({
         }}
         onClose={() => setIsScannerOpen(false)}
       />
+
+      {isCategoryModalOpen && (
+        <CategoryQuickModal
+          onSaved={(saved) => {
+            setMasterCategories((prev) =>
+              prev.some((c) => c.category_id === saved.category_id) ? prev : [...prev, saved]
+            );
+            handleFieldChange('category', saved.name);
+            setIsCategoryModalOpen(false);
+          }}
+          onClose={() => setIsCategoryModalOpen(false)}
+        />
+      )}
     </>
   );
 }

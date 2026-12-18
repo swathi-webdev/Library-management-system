@@ -4,7 +4,6 @@ import {
   Bell,
   Calendar,
   ChevronDown,
-  KeyRound,
   LogOut,
   Menu,
   Search,
@@ -35,7 +34,7 @@ function getCompactFormattedToday() {
 /**
  * Sticky top navigation bar displaying the current page title, full header date,
  * quick book search, live overdue alerts dropdown, and a Profile menu containing
- * Library Admin details, Change Password, and Logout.
+ * Library Admin details and Logout.
  */
 export function Navbar({ pageTitle, user, onOpenSidebar, onLogout }) {
   const navigate = useNavigate();
@@ -102,21 +101,21 @@ export function Navbar({ pageTitle, user, onOpenSidebar, onLogout }) {
           type="button"
           onClick={onOpenSidebar}
           aria-label="Open navigation menu"
-          className="p-2 rounded-lg text-[#1F2937] hover:bg-[#F8F7F2] lg:hidden cursor-pointer"
+          className="p-2 rounded-lg text-[#111827] hover:bg-[#F8F7F2] lg:hidden cursor-pointer"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         <div className="min-w-0">
-          <h1 className="text-base sm:text-lg font-semibold text-[#1F2937] tracking-tight truncate leading-tight">
+          <h1 className="text-base sm:text-lg font-bold text-[#111827] tracking-tight truncate leading-tight">
             {pageTitle}
           </h1>
-          <div className="flex items-center gap-1.5 text-xs text-[#6B7280] mt-0.5">
+          <div className="flex items-center gap-1.5 text-xs text-[#374151] mt-0.5">
             <Calendar className="w-3.5 h-3.5 text-[#047857] shrink-0" />
-            <span className="hidden sm:inline whitespace-nowrap font-medium text-[#064E3B]">
+            <span className="hidden sm:inline whitespace-nowrap font-semibold text-[#064E3B]">
               {fullDate}
             </span>
-            <span className="sm:hidden whitespace-nowrap font-medium text-[#064E3B]">
+            <span className="sm:hidden whitespace-nowrap font-semibold text-[#064E3B]">
               {compactDate}
             </span>
           </div>
@@ -129,21 +128,21 @@ export function Navbar({ pageTitle, user, onOpenSidebar, onLogout }) {
           onSubmit={handleQuickSearchSubmit}
           className="hidden md:flex items-center relative w-52 lg:w-64"
         >
-          <Search className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#374151] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={quickSearch}
             onChange={(e) => setQuickSearch(e.target.value)}
             placeholder="Search books or ISBN..."
             aria-label="Quick search books"
-            className="w-full pl-9 pr-8 py-2 rounded-lg border border-[#E5E7EB] bg-[#F8F7F2] text-xs text-[#1F2937] focus:bg-white focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5] transition-all"
+            className="w-full pl-9 pr-8 py-2 rounded-lg border border-[#E5E7EB] bg-[#F8F7F2] text-xs text-[#111827] focus:bg-white focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5] transition-all"
           />
           {quickSearch && (
             <button
               type="button"
               onClick={() => setQuickSearch('')}
               aria-label="Clear quick search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#1F2937] cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#374151] hover:text-[#111827] cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -159,7 +158,7 @@ export function Navbar({ pageTitle, user, onOpenSidebar, onLogout }) {
               setIsProfileOpen(false);
             }}
             aria-label="Overdue book notifications"
-            className="relative p-2 rounded-lg border border-[#E5E7EB] bg-[#F8F7F2] hover:bg-[#D1FAE5]/40 text-[#1F2937] transition-colors cursor-pointer"
+            className="relative p-2 rounded-lg border border-[#E5E7EB] bg-[#F8F7F2] hover:bg-[#D1FAE5]/40 text-[#111827] transition-colors cursor-pointer"
           >
             <Bell className="w-4 h-4 text-[#047857]" />
             {overdueTotal > 0 && (
@@ -172,7 +171,7 @@ export function Navbar({ pageTitle, user, onOpenSidebar, onLogout }) {
           {isNotifOpen && (
             <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl border border-[#E5E7EB] shadow-lg z-50 overflow-hidden animate-dropdown-enter">
               <div className="px-4 py-3 border-b border-[#E5E7EB] flex items-center justify-between bg-[#F8F7F2]">
-                <span className="text-xs font-semibold text-[#1F2937]">
+                <span className="text-xs font-semibold text-[#111827]">
                   Overdue Alerts ({overdueTotal})
                 </span>
                 <Link
@@ -185,7 +184,7 @@ export function Navbar({ pageTitle, user, onOpenSidebar, onLogout }) {
               </div>
 
               {overdueItems.length === 0 ? (
-                <div className="px-4 py-6 text-center text-xs text-[#6B7280]">
+                <div className="px-4 py-6 text-center text-xs text-[#374151]">
                   No overdue books right now.
                 </div>
               ) : (
@@ -197,10 +196,10 @@ export function Navbar({ pageTitle, user, onOpenSidebar, onLogout }) {
                         onClick={() => setIsNotifOpen(false)}
                         className="block px-4 py-3 hover:bg-[#F8F7F2] transition-colors"
                       >
-                        <p className="text-xs font-semibold text-[#1F2937] truncate">
+                        <p className="text-xs font-semibold text-[#111827] truncate">
                           {item.book_title}
                         </p>
-                        <p className="text-[11px] text-[#6B7280] mt-0.5">
+                        <p className="text-[11px] text-[#374151] mt-0.5">
                           {item.member_name} • Due {formatDate(item.return_due_date)}
                         </p>
                         <p className="text-[11px] font-medium text-[#DC2626] mt-0.5">
@@ -217,7 +216,7 @@ export function Navbar({ pageTitle, user, onOpenSidebar, onLogout }) {
 
         <span className="hidden sm:block h-6 w-px bg-[#E5E7EB]" aria-hidden="true" />
 
-        {/* Profile Icon Dropdown (Library Admin + Change Password + Logout) */}
+        {/* Profile Icon Dropdown (Library Admin + Logout) */}
         <div className="relative" ref={profileRef}>
           <button
             type="button"
@@ -233,7 +232,7 @@ export function Navbar({ pageTitle, user, onOpenSidebar, onLogout }) {
               <UserCircle2 className="w-5 h-5" />
             </div>
             <ChevronDown
-              className={`w-3.5 h-3.5 text-[#6B7280] transition-transform duration-150 ${
+              className={`w-3.5 h-3.5 text-[#374151] transition-transform duration-150 ${
                 isProfileOpen ? 'rotate-180' : ''
               }`}
             />
@@ -247,7 +246,7 @@ export function Navbar({ pageTitle, user, onOpenSidebar, onLogout }) {
                     <ShieldCheck className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#1F2937] truncate">
+                    <p className="text-xs font-semibold text-[#111827] truncate">
                       {user?.full_name || 'Library Admin'}
                     </p>
                     <p className="text-[11px] text-[#047857] font-medium">
@@ -257,16 +256,7 @@ export function Navbar({ pageTitle, user, onOpenSidebar, onLogout }) {
                 </div>
               </div>
 
-              <div className="p-1.5 space-y-0.5">
-                <Link
-                  to="/settings/change-password"
-                  onClick={() => setIsProfileOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#1F2937] hover:bg-[#F8F7F2] transition-colors"
-                >
-                  <KeyRound className="w-4 h-4 text-[#047857]" />
-                  <span>Change Password</span>
-                </Link>
-
+              <div className="p-1.5">
                 <button
                   type="button"
                   onClick={() => {

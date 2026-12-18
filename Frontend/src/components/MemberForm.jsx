@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Loader2, Save } from 'lucide-react';
+import { Loader2, Plus, Save } from 'lucide-react';
 import { fetchMasterDepartments, fetchMasterDesignations } from '../services/masterService';
+import { DepartmentQuickModal } from './DepartmentQuickModal';
 import { NotificationBanner } from './NotificationBanner';
 
 function getTodayIsoDate() {
@@ -34,6 +35,7 @@ export function MemberForm({
 
   const [departments, setDepartments] = useState([]);
   const [designations, setDesignations] = useState([]);
+  const [isDeptModalOpen, setIsDeptModalOpen] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -70,11 +72,32 @@ export function MemberForm({
 
   const handleDesignationChange = (selectedName) => {
     const matched = designations.find((item) => item.name === selectedName);
+    const nextLevel = matched ? matched.program_level : formData.program_level;
+    const levelDepts = ['UG', 'PG', 'PhD', 'Diploma'].includes(nextLevel)
+      ? departments.filter((d) => d.program_level === nextLevel)
+      : departments;
+    const stillValid = levelDepts.some((d) => d.name === formData.department);
     setFormData((prev) => ({
       ...prev,
       designation: selectedName,
-      program_level: matched ? matched.program_level : prev.program_level,
+      program_level: nextLevel,
+      department: stillValid ? prev.department : '',
     }));
+  };
+
+  const handleProgramLevelChange = (nextLevel) => {
+    const levelDepts = ['UG', 'PG', 'PhD', 'Diploma'].includes(nextLevel)
+      ? departments.filter((d) => d.program_level === nextLevel)
+      : departments;
+    const stillValid = levelDepts.some((d) => d.name === formData.department);
+    setFormData((prev) => ({
+      ...prev,
+      program_level: nextLevel,
+      department: stillValid ? prev.department : '',
+    }));
+    if (fieldErrors.department && !stillValid) {
+      setFieldErrors((prev) => ({ ...prev, department: '' }));
+    }
   };
 
   const validate = () => {
@@ -127,19 +150,25 @@ export function MemberForm({
   };
 
   const inputClass = (hasError) =>
-    `w-full px-3.5 py-2.5 rounded-lg border text-sm text-[#1F2937] bg-white focus:outline-none focus:ring-2 transition-colors ${
+    `w-full px-3.5 py-2.5 rounded-lg border text-sm text-[#111827] bg-white focus:outline-none focus:ring-2 transition-colors ${
       hasError
         ? 'border-[#DC2626] focus:ring-red-200'
         : 'border-[#E5E7EB] focus:border-[#047857] focus:ring-[#D1FAE5]'
     }`;
 
+  // Filter active departments to match selected UG / PG / PhD / Diploma level
+  const levelFilteredDepartments = ['UG', 'PG', 'PhD', 'Diploma'].includes(formData.program_level)
+    ? departments.filter((d) => d.program_level === formData.program_level)
+    : departments;
+
   // Ensure an existing custom department/designation remains selectable during edits
   const hasDepartmentOption =
-    !formData.department || departments.some((d) => d.name === formData.department);
+    !formData.department || levelFilteredDepartments.some((d) => d.name === formData.department);
   const hasDesignationOption =
     !formData.designation || designations.some((d) => d.name === formData.designation);
 
   return (
+    <>
     <form onSubmit={handleSubmit} noValidate className="space-y-6">
       {serverError && (
         <NotificationBanner type="error" message={serverError} onDismiss={onClearServerError} />
@@ -147,7 +176,7 @@ export function MemberForm({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div className="md:col-span-2">
-          <label htmlFor="full_name" className="block text-sm font-medium text-[#1F2937] mb-1.5">
+          <label htmlFor="full_name" className="block text-sm font-medium text-[#111827] mb-1.5">
             Full Name <span className="text-[#DC2626]">*</span>
           </label>
           <input
@@ -164,7 +193,7 @@ export function MemberForm({
         </div>
 
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-[#1F2937] mb-1.5">
+          <label htmlFor="email" className="block text-sm font-medium text-[#111827] mb-1.5">
             Email Address <span className="text-[#DC2626]">*</span>
           </label>
           <input
@@ -181,7 +210,7 @@ export function MemberForm({
         <div>
           <label
             htmlFor="phone_number"
-            className="block text-sm font-medium text-[#1F2937] mb-1.5"
+            className="block text-sm font-medium text-[#111827] mb-1.5"
           >
             Phone Number <span className="text-[#DC2626]">*</span>
           </label>
@@ -200,7 +229,7 @@ export function MemberForm({
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label htmlFor="designation" className="block text-sm font-medium text-[#1F2937]">
+            <label htmlFor="designation" className="block text-sm font-medium text-[#111827]">
               Designation (Master)
             </label>
             <Link
@@ -232,18 +261,20 @@ export function MemberForm({
         <div>
           <label
             htmlFor="program_level"
-            className="block text-sm font-medium text-[#1F2937] mb-1.5"
+            className="block text-sm font-medium text-[#111827] mb-1.5"
           >
             Program Level <span className="text-[#DC2626]">*</span>
           </label>
           <select
             id="program_level"
             value={formData.program_level}
-            onChange={(e) => handleFieldChange('program_level', e.target.value)}
+            onChange={(e) => handleProgramLevelChange(e.target.value)}
             className={inputClass(false)}
           >
-            <option value="UG">UG (Undergraduate)</option>
-            <option value="PG">PG (Postgraduate)</option>
+            <option value="UG">UG (B.Sc / B.Com / BCA / B.A)</option>
+            <option value="PG">PG (M.Sc / M.Com / MCA / M.A)</option>
+            <option value="PhD">PhD (Doctoral Research)</option>
+            <option value="Diploma">Diploma (DCA / PGDCA)</option>
             <option value="Faculty">Faculty</option>
             <option value="Other">Other</option>
           </select>
@@ -251,15 +282,26 @@ export function MemberForm({
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label htmlFor="department" className="block text-sm font-medium text-[#1F2937]">
-              Department (Master) <span className="text-[#DC2626]">*</span>
+            <label htmlFor="department" className="block text-sm font-medium text-[#111827]">
+              Course / Department ({formData.program_level}) <span className="text-[#DC2626]">*</span>
             </label>
-            <Link
-              to="/masters/departments"
-              className="text-xs font-medium text-[#047857] hover:underline"
-            >
-              Manage
-            </Link>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsDeptModalOpen(true)}
+                title="Add new UG/PG/PhD/Diploma department"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#D1FAE5] hover:bg-[#6EE7B7]/60 text-[#064E3B] text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add</span>
+              </button>
+              <Link
+                to="/masters/departments"
+                className="text-xs font-medium text-[#047857] hover:underline"
+              >
+                Manage
+              </Link>
+            </div>
           </div>
           <select
             id="department"
@@ -267,11 +309,11 @@ export function MemberForm({
             onChange={(e) => handleFieldChange('department', e.target.value)}
             className={inputClass(fieldErrors.department)}
           >
-            <option value="">-- Select Department --</option>
+            <option value="">-- Select {formData.program_level} Course / Department --</option>
             {!hasDepartmentOption && (
               <option value={formData.department}>{formData.department}</option>
             )}
-            {departments.map((dept) => (
+            {levelFilteredDepartments.map((dept) => (
               <option key={dept.department_id} value={dept.name}>
                 {dept.name}
                 {dept.code ? ` (${dept.code})` : ''}
@@ -286,7 +328,7 @@ export function MemberForm({
         <div>
           <label
             htmlFor="registration_date"
-            className="block text-sm font-medium text-[#1F2937] mb-1.5"
+            className="block text-sm font-medium text-[#111827] mb-1.5"
           >
             Registration Date <span className="text-[#DC2626]">*</span>
           </label>
@@ -305,7 +347,7 @@ export function MemberForm({
         <div>
           <label
             htmlFor="membership_status"
-            className="block text-sm font-medium text-[#1F2937] mb-1.5"
+            className="block text-sm font-medium text-[#111827] mb-1.5"
           >
             Membership Status <span className="text-[#DC2626]">*</span>
           </label>
@@ -322,7 +364,7 @@ export function MemberForm({
         </div>
 
         <div className="md:col-span-2">
-          <label htmlFor="address" className="block text-sm font-medium text-[#1F2937] mb-1.5">
+          <label htmlFor="address" className="block text-sm font-medium text-[#111827] mb-1.5">
             Address
           </label>
           <textarea
@@ -341,7 +383,7 @@ export function MemberForm({
           type="button"
           onClick={onCancel}
           disabled={isSubmitting}
-          className="px-4 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm font-medium text-[#1F2937] hover:bg-[#F8F7F2] disabled:opacity-60 cursor-pointer"
+          className="px-4 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-sm font-medium text-[#111827] hover:bg-[#F8F7F2] disabled:opacity-60 cursor-pointer"
         >
           Cancel
         </button>
@@ -364,5 +406,25 @@ export function MemberForm({
         </button>
       </div>
     </form>
+
+    {isDeptModalOpen && (
+      <DepartmentQuickModal
+        defaultProgramLevel={formData.program_level || 'UG'}
+        onSaved={(saved) => {
+          setDepartments((prev) =>
+            prev.some((d) => d.department_id === saved.department_id) ? prev : [...prev, saved]
+          );
+          setFormData((prev) => ({
+            ...prev,
+            program_level: saved.program_level || prev.program_level,
+            department: saved.name,
+          }));
+          setFieldErrors((prev) => ({ ...prev, department: '' }));
+          setIsDeptModalOpen(false);
+        }}
+        onClose={() => setIsDeptModalOpen(false)}
+      />
+    )}
+    </>
   );
 }

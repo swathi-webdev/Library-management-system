@@ -44,6 +44,7 @@ export function BookListPage() {
   const [bookToDelete, setBookToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const [unmatchedScanCode, setUnmatchedScanCode] = useState('');
 
   // Clear router state notification once read so browser refresh doesn't replay it
   useEffect(() => {
@@ -167,14 +168,23 @@ export function BookListPage() {
 
   const handleBarcodeLookup = async (scannedCode) => {
     setIsScannerOpen(false);
+    setUnmatchedScanCode('');
     try {
       const matchedBook = await lookupBookByBarcode(scannedCode);
       navigate(`/books/${matchedBook.book_id}`);
     } catch (error) {
-      setNotification({
-        type: 'error',
-        message: error.response?.data?.detail || `No book found for code '${scannedCode}'.`,
-      });
+      if (error.response?.status === 404) {
+        setUnmatchedScanCode(scannedCode);
+        setNotification({
+          type: 'error',
+          message: `No book in your catalog yet matches '${scannedCode}'. Click "Add Book with '${scannedCode}'" below to register it.`,
+        });
+      } else {
+        setNotification({
+          type: 'error',
+          message: error.response?.data?.detail || `Unable to look up code '${scannedCode}'.`,
+        });
+      }
     }
   };
 
@@ -185,8 +195,8 @@ export function BookListPage() {
       <div className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 className="text-xl font-semibold text-[#1F2937]">Book Catalog</h2>
-            <p className="text-sm text-[#6B7280] mt-0.5">
+            <h2 className="text-xl font-bold text-[#111827]">Book Catalog</h2>
+            <p className="text-sm text-[#374151] mt-0.5">
               Search, filter, and manage all library books and copy inventory.
             </p>
           </div>
@@ -195,7 +205,7 @@ export function BookListPage() {
             <button
               type="button"
               onClick={() => setIsScannerOpen(true)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F7F2] text-[#1F2937] text-sm font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F7F2] text-[#111827] text-sm font-semibold transition-colors cursor-pointer"
             >
               <ScanBarcode className="w-4 h-4 text-[#047857]" />
               <span>Scan Barcode</span>
@@ -211,18 +221,38 @@ export function BookListPage() {
         </div>
 
         {notification && (
-          <NotificationBanner
-            type={notification.type}
-            message={notification.message}
-            onDismiss={() => setNotification(null)}
-          />
+          <div className="space-y-2">
+            <NotificationBanner
+              type={notification.type}
+              message={notification.message}
+              onDismiss={() => {
+                setNotification(null);
+                setUnmatchedScanCode('');
+              }}
+            />
+            {unmatchedScanCode && (
+              <div className="flex justify-end">
+                <Link
+                  to={
+                    /^(97[89]\d{10}|\d{9}[\dXx])$/.test(unmatchedScanCode.replace(/[-\s]/g, ''))
+                      ? `/books/new?isbn=${encodeURIComponent(unmatchedScanCode.replace(/[-\s]/g, ''))}`
+                      : `/books/new?barcode=${encodeURIComponent(unmatchedScanCode)}`
+                  }
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#047857] hover:bg-[#064E3B] text-white text-xs font-semibold"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Book with &apos;{unmatchedScanCode}&apos;</span>
+                </Link>
+              </div>
+            )}
+          </div>
         )}
 
         {/* Search and Filters */}
         <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm p-4">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
             <div className="md:col-span-5 relative">
-              <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#374151] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchInput}
@@ -232,7 +262,7 @@ export function BookListPage() {
                 }}
                 placeholder="Search by title, author, ISBN, or category..."
                 aria-label="Search books"
-                className="w-full pl-10 pr-9 py-2.5 rounded-lg border border-[#E5E7EB] text-sm text-[#1F2937] focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
+                className="w-full pl-10 pr-9 py-2.5 rounded-lg border border-[#E5E7EB] text-sm text-[#111827] focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
               />
               {searchInput && (
                 <button
@@ -242,7 +272,7 @@ export function BookListPage() {
                     setSearchInput('');
                   }}
                   aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#1F2937] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#374151] hover:text-[#111827] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -250,12 +280,12 @@ export function BookListPage() {
             </div>
 
             <div className="md:col-span-3 relative">
-              <Filter className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Filter className="w-4 h-4 text-[#374151] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <select
                 value={selectedCategory}
                 onChange={(e) => handleCategoryChange(e.target.value)}
                 aria-label="Filter by category"
-                className="w-full pl-10 pr-3 py-2.5 rounded-lg border border-[#E5E7EB] text-sm text-[#1F2937] bg-white focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
+                className="w-full pl-10 pr-3 py-2.5 rounded-lg border border-[#E5E7EB] text-sm text-[#111827] bg-white focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
               >
                 <option value="">All Categories</option>
                 {categories.map((category) => (
@@ -271,7 +301,7 @@ export function BookListPage() {
                 value={selectedAvailability}
                 onChange={(e) => handleAvailabilityChange(e.target.value)}
                 aria-label="Filter by availability"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] text-sm text-[#1F2937] bg-white focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] text-sm text-[#111827] bg-white focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
               >
                 <option value="">All Availability</option>
                 <option value="available">Available Only</option>
@@ -284,7 +314,7 @@ export function BookListPage() {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="w-full md:w-auto px-3 py-2.5 rounded-lg border border-[#E5E7EB] text-xs font-medium text-[#6B7280] hover:text-[#1F2937] hover:bg-[#F8F7F2] cursor-pointer"
+                  className="w-full md:w-auto px-3 py-2.5 rounded-lg border border-[#E5E7EB] text-xs font-medium text-[#374151] hover:text-[#111827] hover:bg-[#F8F7F2] cursor-pointer"
                 >
                   Reset
                 </button>
@@ -296,7 +326,7 @@ export function BookListPage() {
         {/* Books Table */}
         <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm overflow-hidden">
           {isLoading ? (
-            <div className="py-16 flex flex-col items-center justify-center gap-3 text-[#6B7280]">
+            <div className="py-16 flex flex-col items-center justify-center gap-3 text-[#374151]">
               <Loader2 className="w-7 h-7 animate-spin text-[#047857]" />
               <p className="text-sm">Loading books...</p>
             </div>
@@ -305,8 +335,8 @@ export function BookListPage() {
               <div className="w-12 h-12 rounded-full bg-[#D1FAE5] text-[#047857] flex items-center justify-center mx-auto mb-3">
                 <BookOpen className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-semibold text-[#1F2937]">No books found</h3>
-              <p className="text-sm text-[#6B7280] mt-1 max-w-md mx-auto">
+              <h3 className="text-base font-bold text-[#111827]">No books found</h3>
+              <p className="text-sm text-[#374151] mt-1 max-w-md mx-auto">
                 {hasActiveFilters
                   ? 'No catalog entries match your current search or filters.'
                   : 'Your library catalog is empty. Add your first book to get started.'}
@@ -315,7 +345,7 @@ export function BookListPage() {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#E5E7EB] text-sm font-medium text-[#1F2937] hover:bg-[#F8F7F2] cursor-pointer"
+                  className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#E5E7EB] text-sm font-medium text-[#111827] hover:bg-[#F8F7F2] cursor-pointer"
                 >
                   Clear Filters
                 </button>
@@ -334,7 +364,7 @@ export function BookListPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+                    <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#374151]">
                       <th className="py-3.5 px-4">ID</th>
                       <th className="py-3.5 px-4">Title & Author</th>
                       <th className="py-3.5 px-4">ISBN</th>
@@ -350,31 +380,31 @@ export function BookListPage() {
                       const isAvailable = book.available_quantity > 0;
                       return (
                         <tr key={book.book_id} className="hover:bg-[#F8F7F2]/60 transition-colors">
-                          <td className="py-3.5 px-4 font-medium text-[#6B7280]">
+                          <td className="py-3.5 px-4 font-medium text-[#374151]">
                             #{book.book_id}
                           </td>
                           <td className="py-3.5 px-4 max-w-xs">
                             <Link
                               to={`/books/${book.book_id}`}
-                              className="font-semibold text-[#1F2937] hover:text-[#047857] block truncate"
+                              className="font-semibold text-[#111827] hover:text-[#047857] block truncate"
                             >
                               {book.title}
                             </Link>
-                            <span className="text-xs text-[#6B7280] block truncate">
+                            <span className="text-xs text-[#374151] block truncate">
                               {book.author}
                             </span>
                           </td>
-                          <td className="py-3.5 px-4 font-mono text-xs text-[#1F2937]">
+                          <td className="py-3.5 px-4 font-mono text-xs text-[#111827]">
                             <span className="block">{book.isbn}</span>
                             {book.barcode && (
                               <span className="block text-[11px] text-[#047857]">{book.barcode}</span>
                             )}
                           </td>
-                          <td className="py-3.5 px-4 text-[#1F2937]">{book.category}</td>
-                          <td className="py-3.5 px-4 text-[#6B7280]">
+                          <td className="py-3.5 px-4 text-[#111827]">{book.category}</td>
+                          <td className="py-3.5 px-4 text-[#374151]">
                             {book.shelf_location || '-'}
                           </td>
-                          <td className="py-3.5 px-4 font-medium text-[#1F2937]">
+                          <td className="py-3.5 px-4 font-medium text-[#111827]">
                             {book.available_quantity} / {book.total_quantity}
                           </td>
                           <td className="py-3.5 px-4">
@@ -394,7 +424,7 @@ export function BookListPage() {
                                 to={`/books/${book.book_id}`}
                                 title="View Details"
                                 aria-label={`View ${book.title}`}
-                                className="p-2 rounded-lg text-[#6B7280] hover:text-[#047857] hover:bg-[#D1FAE5]/50 transition-colors"
+                                className="p-2 rounded-lg text-[#374151] hover:text-[#047857] hover:bg-[#D1FAE5]/50 transition-colors"
                               >
                                 <Eye className="w-4 h-4" />
                               </Link>
@@ -402,7 +432,7 @@ export function BookListPage() {
                                 to={`/books/${book.book_id}/edit`}
                                 title="Edit Book"
                                 aria-label={`Edit ${book.title}`}
-                                className="p-2 rounded-lg text-[#6B7280] hover:text-[#047857] hover:bg-[#D1FAE5]/50 transition-colors"
+                                className="p-2 rounded-lg text-[#374151] hover:text-[#047857] hover:bg-[#D1FAE5]/50 transition-colors"
                               >
                                 <Pencil className="w-4 h-4" />
                               </Link>
@@ -411,7 +441,7 @@ export function BookListPage() {
                                 onClick={() => setBookToDelete(book)}
                                 title="Delete Book"
                                 aria-label={`Delete ${book.title}`}
-                                className="p-2 rounded-lg text-[#6B7280] hover:text-[#DC2626] hover:bg-red-50 transition-colors cursor-pointer"
+                                className="p-2 rounded-lg text-[#374151] hover:text-[#DC2626] hover:bg-red-50 transition-colors cursor-pointer"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>

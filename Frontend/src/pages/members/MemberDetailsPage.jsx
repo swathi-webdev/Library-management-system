@@ -111,7 +111,7 @@ export function MemberDetailsPage() {
         )}
 
         {isLoading ? (
-          <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm py-16 flex flex-col items-center justify-center gap-3 text-[#6B7280]">
+          <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm py-16 flex flex-col items-center justify-center gap-3 text-[#374151]">
             <Loader2 className="w-7 h-7 animate-spin text-[#047857]" />
             <p className="text-sm">Loading member profile...</p>
           </div>
@@ -128,10 +128,10 @@ export function MemberDetailsPage() {
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="text-xs font-semibold text-[#6B7280]">
+                      <span className="text-xs font-semibold text-[#374151]">
                         Member ID #{member.member_id}
                       </span>
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F8F7F2] border border-[#E5E7EB] text-[#1F2937]">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F8F7F2] border border-[#E5E7EB] text-[#111827]">
                         {member.program_level} • {member.department}
                         {member.designation ? ` • ${member.designation}` : ''}
                       </span>
@@ -143,15 +143,15 @@ export function MemberDetailsPage() {
                         {member.membership_status}
                       </span>
                     </div>
-                    <h2 className="text-2xl font-semibold text-[#1F2937]">{member.full_name}</h2>
-                    <p className="text-sm text-[#6B7280] mt-1">{member.email}</p>
+                    <h2 className="text-2xl font-bold text-[#111827]">{member.full_name}</h2>
+                    <p className="text-sm text-[#374151] mt-1">{member.email}</p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2.5 shrink-0">
                   <Link
                     to={`/members/${member.member_id}/edit`}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white text-sm font-medium text-[#1F2937] hover:bg-[#F8F7F2]"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white text-sm font-medium text-[#111827] hover:bg-[#F8F7F2]"
                   >
                     <Pencil className="w-4 h-4 text-[#047857]" />
                     <span>Edit</span>
@@ -169,29 +169,29 @@ export function MemberDetailsPage() {
 
               <div className="p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-sm">
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-[#6B7280] font-medium">
+                  <p className="text-xs uppercase tracking-wider text-[#374151] font-medium">
                     Phone Number
                   </p>
-                  <p className="mt-1 font-medium text-[#1F2937]">{member.phone_number}</p>
+                  <p className="mt-1 font-medium text-[#111827]">{member.phone_number}</p>
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-[#6B7280] font-medium">
+                  <p className="text-xs uppercase tracking-wider text-[#374151] font-medium">
                     Registration Date
                   </p>
-                  <p className="mt-1 font-medium text-[#1F2937]">
+                  <p className="mt-1 font-medium text-[#111827]">
                     {formatDate(member.registration_date)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-[#6B7280] font-medium">
+                  <p className="text-xs uppercase tracking-wider text-[#374151] font-medium">
                     Active Issued Books
                   </p>
-                  <p className="mt-1 font-semibold text-[#1F2937]">
+                  <p className="mt-1 font-semibold text-[#111827]">
                     {member.active_issues_count}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-[#6B7280] font-medium">
+                  <p className="text-xs uppercase tracking-wider text-[#374151] font-medium">
                     Outstanding Fines
                   </p>
                   <p
@@ -203,10 +203,10 @@ export function MemberDetailsPage() {
                   </p>
                 </div>
                 <div className="sm:col-span-2 lg:col-span-4">
-                  <p className="text-xs uppercase tracking-wider text-[#6B7280] font-medium">
+                  <p className="text-xs uppercase tracking-wider text-[#374151] font-medium">
                     Address
                   </p>
-                  <p className="mt-1 text-[#1F2937]">{member.address || 'No address recorded.'}</p>
+                  <p className="mt-1 text-[#111827]">{member.address || 'No address recorded.'}</p>
                 </div>
               </div>
             </div>
@@ -216,12 +216,12 @@ export function MemberDetailsPage() {
               <div className="px-6 py-4 border-b border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-[#047857]" />
-                  <h3 className="text-base font-semibold text-[#1F2937]">Borrowing History</h3>
+                  <h3 className="text-base font-bold text-[#111827]">Borrowing History</h3>
                 </div>
-                <div className="text-xs text-[#6B7280] flex flex-wrap items-center gap-4">
+                <div className="text-xs text-[#374151] flex flex-wrap items-center gap-4">
                   <span>
                     Total Fines Assessed:{' '}
-                    <strong className="text-[#1F2937]">
+                    <strong className="text-[#111827]">
                       {formatCurrency(member.total_fines_assessed)}
                     </strong>
                   </span>
@@ -243,14 +243,14 @@ export function MemberDetailsPage() {
               </div>
 
               {member.borrowing_history.length === 0 ? (
-                <div className="py-12 px-6 text-center text-sm text-[#6B7280]">
+                <div className="py-12 px-6 text-center text-sm text-[#374151]">
                   This member has not borrowed any books yet.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-sm">
                     <thead>
-                      <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+                      <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#374151]">
                         <th className="py-3 px-4">Issue ID</th>
                         <th className="py-3 px-4">Book</th>
                         <th className="py-3 px-4">Issue Date</th>
@@ -264,27 +264,27 @@ export function MemberDetailsPage() {
                     <tbody className="divide-y divide-[#E5E7EB]">
                       {member.borrowing_history.map((record) => (
                         <tr key={record.issue_id} className="hover:bg-[#F8F7F2]/60">
-                          <td className="py-3 px-4 font-medium text-[#6B7280]">
+                          <td className="py-3 px-4 font-medium text-[#374151]">
                             #{record.issue_id}
                           </td>
                           <td className="py-3 px-4">
                             <Link
                               to={`/books/${record.book_id}`}
-                              className="font-medium text-[#1F2937] hover:text-[#047857] block"
+                              className="font-medium text-[#111827] hover:text-[#047857] block"
                             >
                               {record.book_title}
                             </Link>
-                            <span className="text-xs font-mono text-[#6B7280]">
+                            <span className="text-xs font-mono text-[#374151]">
                               {record.book_isbn}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-[#6B7280]">
+                          <td className="py-3 px-4 text-[#374151]">
                             {formatDate(record.issue_date)}
                           </td>
-                          <td className="py-3 px-4 text-[#6B7280]">
+                          <td className="py-3 px-4 text-[#374151]">
                             {formatDate(record.return_due_date)}
                           </td>
-                          <td className="py-3 px-4 text-[#6B7280]">
+                          <td className="py-3 px-4 text-[#374151]">
                             {formatDate(record.actual_return_date)}
                           </td>
                           <td className="py-3 px-4">
@@ -298,7 +298,7 @@ export function MemberDetailsPage() {
                               {record.status}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-[#1F2937]">
+                          <td className="py-3 px-4 text-[#111827]">
                             {formatCurrency(record.fine_amount)}
                           </td>
                           <td

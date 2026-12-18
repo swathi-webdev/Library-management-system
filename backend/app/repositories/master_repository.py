@@ -39,13 +39,26 @@ def get_setup_overview() -> dict:
 # -------------------- Departments Master --------------------
 
 
-def list_departments(active_only: bool = False) -> list[dict]:
-    """List department masters with member usage count."""
-    where_sql = "WHERE d.is_active = 1" if active_only else ""
+def list_departments(
+    active_only: bool = False,
+    program_level: Optional[str] = None,
+) -> list[dict]:
+    """List department/course masters with member usage count, optionally filtered by program level."""
+    where_clauses: list[str] = []
+    params: list[object] = []
+
+    if active_only:
+        where_clauses.append("d.is_active = 1")
+    if program_level:
+        where_clauses.append("d.program_level = %s")
+        params.append(program_level)
+
+    where_sql = f"WHERE {' AND '.join(where_clauses)}" if where_clauses else ""
     query = f"""
         SELECT
             d.department_id,
             d.name,
+            d.program_level,
             d.code,
             d.description,
             d.is_active,
@@ -58,12 +71,12 @@ def list_departments(active_only: bool = False) -> list[dict]:
             ) AS member_count
         FROM departments d
         {where_sql}
-        ORDER BY d.name ASC
+        ORDER BY FIELD(d.program_level, 'UG', 'PG', 'PhD', 'Diploma', 'Faculty', 'Other'), d.name ASC
     """
     with get_db_connection() as connection:
         cursor = connection.cursor(dictionary=True)
         try:
-            cursor.execute(query)
+            cursor.execute(query, tuple(params))
             rows = cursor.fetchall()
             for row in rows:
                 row["is_active"] = bool(row["is_active"])
@@ -78,6 +91,7 @@ def get_department_by_id(department_id: int) -> Optional[dict]:
         SELECT
             d.department_id,
             d.name,
+            d.program_level,
             d.code,
             d.description,
             d.is_active,
@@ -128,17 +142,23 @@ def find_department_duplicate(name: str, code: Optional[str], exclude_id: Option
 
 
 def create_department(data: dict) -> int:
-    """Insert a new department master row."""
+    """Insert a new department/course master row."""
     query = """
-        INSERT INTO departments (name, code, description, is_active)
-        VALUES (%s, %s, %s, %s)
+        INSERT INTO departments (name, program_level, code, description, is_active)
+        VALUES (%s, %s, %s, %s, %s)
     """
     with get_db_connection(commit_on_exit=True) as connection:
         cursor = connection.cursor()
         try:
             cursor.execute(
                 query,
-                (data["name"], data.get("code"), data.get("description"), int(data["is_active"])),
+                (
+                    data["name"],
+                    data.get("program_level", "UG"),
+                    data.get("code"),
+                    data.get("description"),
+                    int(data["is_active"]),
+                ),
             )
             return cursor.lastrowid
         finally:
@@ -146,7 +166,7 @@ def create_department(data: dict) -> int:
 
 
 def update_department(department_id: int, data: dict) -> bool:
-    """Update a department master row and sync renamed departments on members."""
+    """Update a department/course master row and sync renamed departments on members."""
     existing = get_department_by_id(department_id)
     if not existing:
         return False
@@ -157,11 +177,12 @@ def update_department(department_id: int, data: dict) -> bool:
             cursor.execute(
                 """
                 UPDATE departments
-                SET name = %s, code = %s, description = %s, is_active = %s
+                SET name = %s, program_level = %s, code = %s, description = %s, is_active = %s
                 WHERE department_id = %s
                 """,
                 (
                     data["name"],
+                    data.get("program_level", "UG"),
                     data.get("code"),
                     data.get("description"),
                     int(data["is_active"]),

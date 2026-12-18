@@ -8,6 +8,16 @@ from fastapi import HTTPException, status
 
 from app.core.database import get_db_connection
 
+# Live fine calculation rule: ₹5.00 per overdue day even before the book is returned
+_EFFECTIVE_FINE_SQL = """
+    CASE
+        WHEN bi.status = 'returned' THEN bi.fine_amount
+        WHEN bi.status = 'issued' AND CURDATE() > bi.return_due_date
+            THEN DATEDIFF(CURDATE(), bi.return_due_date) * 5.00
+        ELSE 0.00
+    END
+"""
+
 
 def _derive_fine_status(fine_amount: Decimal, amount_paid: Decimal) -> str:
     """Compute unpaid, partial, or paid status from fine and paid amounts."""
@@ -19,12 +29,12 @@ def _derive_fine_status(fine_amount: Decimal, amount_paid: Decimal) -> str:
 
 
 def get_fine_summary_totals(member_id: Optional[int] = None) -> dict:
-    """Calculate total fines assessed, collected, and outstanding from MySQL."""
+    """Calculate total fines assessed/accruing (₹5/day overdue), collected, and outstanding."""
     if member_id is not None:
-        assessed_query = """
-            SELECT COALESCE(SUM(fine_amount), 0.00) AS total_assessed
-            FROM book_issues
-            WHERE member_id = %s AND fine_amount > 0.00
+        assessed_query = f"""
+            SELECT COALESCE(SUM({_EFFECTIVE_FINE_SQL}), 0.00) AS total_assessed
+            FROM book_issues bi
+            WHERE bi.member_id = %s
         """
         paid_query = """
             SELECT COALESCE(SUM(amount_paid), 0.00) AS total_collected
@@ -33,10 +43,9 @@ def get_fine_summary_totals(member_id: Optional[int] = None) -> dict:
         """
         params = (member_id,)
     else:
-        assessed_query = """
-            SELECT COALESCE(SUM(fine_amount), 0.00) AS total_assessed
-            FROM book_issues
-            WHERE fine_amount > 0.00
+        assessed_query = f"""
+            SELECT COALESCE(SUM({_EFFECTIVE_FINE_SQL}), 0.00) AS total_assessed
+            FROM book_issues bi
         """
         paid_query = """
             SELECT COALESCE(SUM(amount_paid), 0.00) AS total_collected
@@ -70,9 +79,9 @@ def list_fine_issues(
     page: int = 1,
     page_size: int = 10,
 ) -> tuple[list[dict], int]:
-    """List book issues with assessed fines (>0), including paid and remaining balances."""
-    # Build dynamic WHERE conditions using parameterized %s placeholders
-    where_clauses: list[str] = ["bi.fine_amount > 0.00"]
+    """List finalized and live-accruing overdue fines (₹5/day) with payment balances."""
+    # Include both returned issues with stored fines and unreturned overdue issues (₹5/day)
+    where_clauses: list[str] = [f"({_EFFECTIVE_FINE_SQL}) > 0.00"]
     params: list[object] = []
 
     if member_id is not None:
@@ -86,11 +95,11 @@ def list_fine_issues(
         )
         params.extend([like_pattern, like_pattern, like_pattern, like_pattern])
 
-    # Filter outstanding vs settled fines using aggregated fine_payments per issue
+    # Filter outstanding vs settled fines using effective fine (finalized or live accrued)
     if status_filter == "outstanding":
-        where_clauses.append("(bi.fine_amount - COALESCE(fp_sum.total_paid, 0.00)) > 0.00")
+        where_clauses.append(f"(({_EFFECTIVE_FINE_SQL}) - COALESCE(fp_sum.total_paid, 0.00)) > 0.00")
     elif status_filter == "paid":
-        where_clauses.append("(bi.fine_amount - COALESCE(fp_sum.total_paid, 0.00)) <= 0.00")
+        where_clauses.append(f"(({_EFFECTIVE_FINE_SQL}) - COALESCE(fp_sum.total_paid, 0.00)) <= 0.00")
 
     where_sql = f"WHERE {' AND '.join(where_clauses)}"
 
@@ -107,9 +116,14 @@ def list_fine_issues(
             bi.issue_date,
             bi.return_due_date,
             bi.actual_return_date,
-            bi.fine_amount,
+            bi.status,
+            CASE
+                WHEN bi.status = 'returned' THEN GREATEST(DATEDIFF(COALESCE(bi.actual_return_date, bi.return_due_date), bi.return_due_date), 0)
+                ELSE GREATEST(DATEDIFF(CURDATE(), bi.return_due_date), 0)
+            END AS overdue_days,
+            ({_EFFECTIVE_FINE_SQL}) AS fine_amount,
             COALESCE(fp_sum.total_paid, 0.00) AS amount_paid,
-            GREATEST(bi.fine_amount - COALESCE(fp_sum.total_paid, 0.00), 0.00) AS balance_due
+            GREATEST(({_EFFECTIVE_FINE_SQL}) - COALESCE(fp_sum.total_paid, 0.00), 0.00) AS balance_due
         FROM book_issues bi
         INNER JOIN books b ON b.book_id = bi.book_id
         INNER JOIN members m ON m.member_id = bi.member_id

@@ -205,8 +205,8 @@ export function ReportsPage() {
       <div className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 className="text-xl font-semibold text-[#1F2937]">Library Reports</h2>
-            <p className="text-sm text-[#6B7280] mt-0.5">
+            <h2 className="text-xl font-bold text-[#111827]">Library Reports</h2>
+            <p className="text-sm text-[#374151] mt-0.5">
               Filter catalog, circulation, overdue, and fine collection reports by date and search terms.
             </p>
           </div>
@@ -232,7 +232,7 @@ export function ReportsPage() {
               className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 activeTab === tab.id
                   ? 'bg-[#047857] text-white'
-                  : 'text-[#6B7280] hover:bg-[#F8F7F2] hover:text-[#1F2937]'
+                  : 'text-[#374151] hover:bg-[#F8F7F2] hover:text-[#111827]'
               }`}
             >
               {tab.label}
@@ -244,11 +244,11 @@ export function ReportsPage() {
         <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm p-4">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
             <div className="md:col-span-5">
-              <label htmlFor="report_search" className="block text-xs font-medium text-[#6B7280] mb-1">
+              <label htmlFor="report_search" className="block text-xs font-medium text-[#374151] mb-1">
                 Search Records
               </label>
               <div className="relative">
-                <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#374151] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="report_search"
                   type="text"
@@ -258,7 +258,7 @@ export function ReportsPage() {
                     setSearchInput(e.target.value);
                   }}
                   placeholder="Search by title, author, ISBN, member, or issue ID..."
-                  className="w-full pl-10 pr-9 py-2 rounded-lg border border-[#E5E7EB] text-sm text-[#1F2937] focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
+                  className="w-full pl-10 pr-9 py-2 rounded-lg border border-[#E5E7EB] text-sm text-[#111827] focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
                 />
                 {searchInput && (
                   <button
@@ -268,7 +268,7 @@ export function ReportsPage() {
                       setSearchInput('');
                     }}
                     aria-label="Clear search"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#1F2937] cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#374151] hover:text-[#111827] cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -277,7 +277,7 @@ export function ReportsPage() {
             </div>
 
             <div className="md:col-span-3">
-              <label htmlFor="start_date" className="block text-xs font-medium text-[#6B7280] mb-1">
+              <label htmlFor="start_date" className="block text-xs font-medium text-[#374151] mb-1">
                 From Date
               </label>
               <input
@@ -298,7 +298,7 @@ export function ReportsPage() {
             </div>
 
             <div className="md:col-span-3">
-              <label htmlFor="end_date" className="block text-xs font-medium text-[#6B7280] mb-1">
+              <label htmlFor="end_date" className="block text-xs font-medium text-[#374151] mb-1">
                 To Date
               </label>
               <input
@@ -323,7 +323,7 @@ export function ReportsPage() {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] text-xs font-medium text-[#6B7280] hover:text-[#1F2937] hover:bg-[#F8F7F2] cursor-pointer"
+                  className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] text-xs font-medium text-[#374151] hover:text-[#111827] hover:bg-[#F8F7F2] cursor-pointer"
                 >
                   Reset
                 </button>
@@ -344,7 +344,7 @@ export function ReportsPage() {
         {/* Report Summary Strip */}
         {!isLoading && reportData && (
           <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 text-sm">
-            <div className="flex items-center gap-2 text-[#1F2937]">
+            <div className="flex items-center gap-2 text-[#111827]">
               <BarChart3 className="w-4 h-4 text-[#047857]" />
               <span>
                 Records matched: <strong>{reportData.total}</strong>
@@ -352,9 +352,9 @@ export function ReportsPage() {
             </div>
 
             {isBookReport ? (
-              <div className="text-[#6B7280] flex gap-5">
+              <div className="text-[#374151] flex gap-5">
                 <span>
-                  Total Copies: <strong className="text-[#1F2937]">{reportData.total_copies}</strong>
+                  Total Copies: <strong className="text-[#111827]">{reportData.total_copies}</strong>
                 </span>
                 <span>
                   Available Copies:{' '}
@@ -362,14 +362,14 @@ export function ReportsPage() {
                 </span>
               </div>
             ) : isFineReport ? (
-              <div className="text-[#6B7280]">
+              <div className="text-[#374151]">
                 Total Collected in Selection:{' '}
                 <strong className="text-[#047857]">
                   {formatCurrency(reportData.total_collected)}
                 </strong>
               </div>
             ) : (
-              <div className="text-[#6B7280]">
+              <div className="text-[#374151]">
                 Total Assessed / Accrued Fines:{' '}
                 <strong className="text-[#DC2626]">
                   {formatCurrency(reportData.total_fine_amount)}
@@ -382,19 +382,19 @@ export function ReportsPage() {
         {/* Report Data Table */}
         <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm overflow-hidden">
           {isLoading ? (
-            <div className="py-16 flex flex-col items-center justify-center gap-3 text-[#6B7280]">
+            <div className="py-16 flex flex-col items-center justify-center gap-3 text-[#374151]">
               <Loader2 className="w-7 h-7 animate-spin text-[#047857]" />
               <p className="text-sm">Generating report...</p>
             </div>
           ) : items.length === 0 ? (
-            <div className="py-16 px-6 text-center text-sm text-[#6B7280]">
+            <div className="py-16 px-6 text-center text-sm text-[#374151]">
               No matching records found for the selected report and filters.
             </div>
           ) : isBookReport ? (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+                  <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#374151]">
                     <th className="py-3 px-4">ID</th>
                     <th className="py-3 px-4">Title</th>
                     <th className="py-3 px-4">Author</th>
@@ -407,12 +407,12 @@ export function ReportsPage() {
                 <tbody className="divide-y divide-[#E5E7EB]">
                   {items.map((book) => (
                     <tr key={book.book_id} className="hover:bg-[#F8F7F2]/60">
-                      <td className="py-3 px-4 text-[#6B7280]">#{book.book_id}</td>
-                      <td className="py-3 px-4 font-medium text-[#1F2937]">{book.title}</td>
-                      <td className="py-3 px-4 text-[#6B7280]">{book.author}</td>
-                      <td className="py-3 px-4 font-mono text-xs text-[#1F2937]">{book.isbn}</td>
-                      <td className="py-3 px-4 text-[#1F2937]">{book.category}</td>
-                      <td className="py-3 px-4 text-[#6B7280]">{book.shelf_location || '-'}</td>
+                      <td className="py-3 px-4 text-[#374151]">#{book.book_id}</td>
+                      <td className="py-3 px-4 font-medium text-[#111827]">{book.title}</td>
+                      <td className="py-3 px-4 text-[#374151]">{book.author}</td>
+                      <td className="py-3 px-4 font-mono text-xs text-[#111827]">{book.isbn}</td>
+                      <td className="py-3 px-4 text-[#111827]">{book.category}</td>
+                      <td className="py-3 px-4 text-[#374151]">{book.shelf_location || '-'}</td>
                       <td className="py-3 px-4 font-medium text-[#047857]">
                         {book.available_quantity} / {book.total_quantity}
                       </td>
@@ -425,7 +425,7 @@ export function ReportsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+                  <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#374151]">
                     <th className="py-3 px-4">Payment ID</th>
                     <th className="py-3 px-4">Member</th>
                     <th className="py-3 px-4">Book</th>
@@ -438,17 +438,17 @@ export function ReportsPage() {
                 <tbody className="divide-y divide-[#E5E7EB]">
                   {items.map((p) => (
                     <tr key={p.payment_id} className="hover:bg-[#F8F7F2]/60">
-                      <td className="py-3 px-4 text-[#6B7280]">#{p.payment_id}</td>
+                      <td className="py-3 px-4 text-[#374151]">#{p.payment_id}</td>
                       <td className="py-3 px-4">
-                        <span className="font-medium text-[#1F2937] block">{p.member_name}</span>
-                        <span className="text-xs text-[#6B7280]">{p.member_email}</span>
+                        <span className="font-medium text-[#111827] block">{p.member_name}</span>
+                        <span className="text-xs text-[#374151]">{p.member_email}</span>
                       </td>
-                      <td className="py-3 px-4 text-[#1F2937]">{p.book_title}</td>
-                      <td className="py-3 px-4 uppercase text-xs font-medium text-[#6B7280]">
+                      <td className="py-3 px-4 text-[#111827]">{p.book_title}</td>
+                      <td className="py-3 px-4 uppercase text-xs font-medium text-[#374151]">
                         {p.payment_method.replace('_', ' ')}
                       </td>
-                      <td className="py-3 px-4 text-[#6B7280]">{formatDate(p.payment_date)}</td>
-                      <td className="py-3 px-4 capitalize text-[#1F2937]">{p.payment_status}</td>
+                      <td className="py-3 px-4 text-[#374151]">{formatDate(p.payment_date)}</td>
+                      <td className="py-3 px-4 capitalize text-[#111827]">{p.payment_status}</td>
                       <td className="py-3 px-4 font-semibold text-[#047857]">
                         {formatCurrency(p.amount_paid)}
                       </td>
@@ -461,7 +461,7 @@ export function ReportsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+                  <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#374151]">
                     <th className="py-3 px-4">Issue ID</th>
                     <th className="py-3 px-4">Book</th>
                     <th className="py-3 px-4">Member</th>
@@ -476,27 +476,27 @@ export function ReportsPage() {
                 <tbody className="divide-y divide-[#E5E7EB]">
                   {items.map((row) => (
                     <tr key={row.issue_id} className="hover:bg-[#F8F7F2]/60">
-                      <td className="py-3 px-4 text-[#6B7280]">#{row.issue_id}</td>
+                      <td className="py-3 px-4 text-[#374151]">#{row.issue_id}</td>
                       <td className="py-3 px-4">
-                        <span className="font-medium text-[#1F2937] block">{row.book_title}</span>
-                        <span className="text-xs font-mono text-[#6B7280]">{row.book_isbn}</span>
+                        <span className="font-medium text-[#111827] block">{row.book_title}</span>
+                        <span className="text-xs font-mono text-[#374151]">{row.book_isbn}</span>
                       </td>
                       <td className="py-3 px-4">
-                        <span className="font-medium text-[#1F2937] block">{row.member_name}</span>
-                        <span className="text-xs text-[#6B7280]">{row.member_email}</span>
+                        <span className="font-medium text-[#111827] block">{row.member_name}</span>
+                        <span className="text-xs text-[#374151]">{row.member_email}</span>
                       </td>
-                      <td className="py-3 px-4 text-[#6B7280]">{formatDate(row.issue_date)}</td>
-                      <td className="py-3 px-4 text-[#6B7280]">
+                      <td className="py-3 px-4 text-[#374151]">{formatDate(row.issue_date)}</td>
+                      <td className="py-3 px-4 text-[#374151]">
                         {formatDate(row.return_due_date)}
                       </td>
-                      <td className="py-3 px-4 text-[#6B7280]">
+                      <td className="py-3 px-4 text-[#374151]">
                         {formatDate(row.actual_return_date)}
                       </td>
-                      <td className="py-3 px-4 capitalize text-[#1F2937]">{row.status}</td>
-                      <td className="py-3 px-4 text-[#6B7280]">{row.overdue_days}</td>
+                      <td className="py-3 px-4 capitalize text-[#111827]">{row.status}</td>
+                      <td className="py-3 px-4 text-[#374151]">{row.overdue_days}</td>
                       <td
                         className={`py-3 px-4 font-medium ${
-                          Number(row.fine_amount) > 0 ? 'text-[#DC2626]' : 'text-[#1F2937]'
+                          Number(row.fine_amount) > 0 ? 'text-[#DC2626]' : 'text-[#111827]'
                         }`}
                       >
                         {formatCurrency(row.fine_amount)}

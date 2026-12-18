@@ -52,8 +52,8 @@ export function AddMemberPage() {
               <UserPlus className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-[#1F2937]">Register New Member</h2>
-              <p className="text-sm text-[#6B7280]">
+              <h2 className="text-lg font-bold text-[#111827]">Register New Member</h2>
+              <p className="text-sm text-[#374151]">
                 Create a patron profile to enable book borrowing.
               </p>
             </div>

@@ -14,7 +14,7 @@ export function ProtectedRoute({ children }) {
     return (
       <div className="min-h-screen bg-[#F8F7F2] flex flex-col items-center justify-center gap-3 text-[#064E3B]">
         <Loader2 className="w-8 h-8 animate-spin text-[#047857]" />
-        <p className="text-sm font-medium text-[#6B7280]">Verifying session...</p>
+        <p className="text-sm font-medium text-[#374151]">Verifying session...</p>
       </div>
     );
   }

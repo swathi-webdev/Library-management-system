@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import JsBarcode from 'jsbarcode';
 import QRCode from 'qrcode';
-import { Printer } from 'lucide-react';
+import { Download, Printer } from 'lucide-react';
 
 /**
  * Renders both a scannable Code128 SVG barcode and a scannable QR code
- * for a book, with a printable label action.
+ * for a book, with Download QR PNG and Print Label actions.
  */
 export function BarcodeDisplay({ code, title, author, shelfLocation }) {
   const svgRef = useRef(null);
@@ -19,7 +19,7 @@ export function BarcodeDisplay({ code, title, author, shelfLocation }) {
     try {
       JsBarcode(svgRef.current, String(code), {
         format: 'CODE128',
-        lineColor: '#1F2937',
+        lineColor: '#111827',
         background: '#FFFFFF',
         width: 1.7,
         height: 52,
@@ -33,9 +33,9 @@ export function BarcodeDisplay({ code, title, author, shelfLocation }) {
 
     let isCancelled = false;
     QRCode.toDataURL(String(code), {
-      width: 112,
-      margin: 1,
-      color: { dark: '#1F2937', light: '#FFFFFF' },
+      width: 240,
+      margin: 2,
+      color: { dark: '#111827', light: '#FFFFFF' },
     })
       .then((url) => {
         if (!isCancelled) {
@@ -57,6 +57,18 @@ export function BarcodeDisplay({ code, title, author, shelfLocation }) {
     return null;
   }
 
+  const handleDownloadQr = () => {
+    if (!qrDataUrl) {
+      return;
+    }
+    const anchor = document.createElement('a');
+    anchor.href = qrDataUrl;
+    anchor.download = `${String(code).replace(/[^A-Za-z0-9_-]/g, '_')}-qr.png`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+  };
+
   const handlePrintLabel = () => {
     if (!svgRef.current) {
       return;
@@ -76,10 +88,10 @@ export function BarcodeDisplay({ code, title, author, shelfLocation }) {
         <head>
           <title>Barcode &amp; QR Label - ${code}</title>
           <style>
-            body { font-family: system-ui, sans-serif; padding: 20px; text-align: center; color: #1F2937; }
-            .label { border: 1px dashed #6B7280; padding: 16px; display: inline-block; border-radius: 8px; }
+            body { font-family: system-ui, sans-serif; padding: 20px; text-align: center; color: #111827; }
+            .label { border: 1px dashed #374151; padding: 16px; display: inline-block; border-radius: 8px; }
             .title { font-size: 13px; font-weight: 700; margin: 0 0 4px; max-width: 340px; }
-            .meta { font-size: 11px; color: #6B7280; margin: 0 0 10px; }
+            .meta { font-size: 11px; color: #374151; margin: 0 0 10px; }
             .codes { display: flex; align-items: center; justify-content: center; gap: 14px; }
           </style>
         </head>
@@ -109,21 +121,34 @@ export function BarcodeDisplay({ code, title, author, shelfLocation }) {
         {qrDataUrl && (
           <div className="bg-white rounded-lg border border-[#E5E7EB] p-2 inline-flex flex-col items-center">
             <img src={qrDataUrl} alt={`QR Code ${code}`} className="w-20 h-20 object-contain" />
-            <span className="text-[10px] font-mono font-medium text-[#6B7280] mt-0.5">
+            <span className="text-[10px] font-mono font-medium text-[#374151] mt-0.5">
               QR • {code}
             </span>
           </div>
         )}
       </div>
 
-      <button
-        type="button"
-        onClick={handlePrintLabel}
-        className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#D1FAE5]/40 text-xs font-semibold text-[#1F2937] transition-colors cursor-pointer shrink-0"
-      >
-        <Printer className="w-4 h-4 text-[#047857]" />
-        <span>Print Barcode &amp; QR</span>
-      </button>
+      <div className="flex flex-wrap items-center gap-2 shrink-0">
+        {qrDataUrl && (
+          <button
+            type="button"
+            onClick={handleDownloadQr}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#D1FAE5]/40 text-xs font-semibold text-[#111827] transition-colors cursor-pointer"
+          >
+            <Download className="w-4 h-4 text-[#047857]" />
+            <span>Download QR</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={handlePrintLabel}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#D1FAE5]/40 text-xs font-semibold text-[#111827] transition-colors cursor-pointer"
+        >
+          <Printer className="w-4 h-4 text-[#047857]" />
+          <span>Print Barcode &amp; QR</span>
+        </button>
+      </div>
     </div>
   );
 }

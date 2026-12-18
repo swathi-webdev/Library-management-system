@@ -1,5 +1,7 @@
 """Master Data API endpoints (Departments, Designations, Book Categories, Setup Overview)."""
 
+from typing import Optional
+
 from fastapi import APIRouter, Depends, Query, status
 
 from app.core.security import get_current_admin
@@ -13,6 +15,7 @@ from app.schemas.master import (
     DesignationResponse,
     MasterAllResponse,
 )
+from app.schemas.member import ProgramLevel
 from app.services import master_service
 
 # All Master setup endpoints require an authenticated admin session
@@ -30,9 +33,15 @@ def get_masters_overview() -> dict:
 
 
 @router.get("/departments", response_model=list[DepartmentResponse])
-def get_departments(active_only: bool = Query(default=False)) -> list[dict]:
-    """List department master records."""
-    return master_service.list_departments(active_only=active_only)
+def get_departments(
+    active_only: bool = Query(default=False),
+    program_level: Optional[ProgramLevel] = Query(default=None),
+) -> list[dict]:
+    """List department/degree course master records optionally filtered by program level."""
+    return master_service.list_departments(
+        active_only=active_only,
+        program_level=program_level,
+    )
 
 
 @router.post("/departments", response_model=DepartmentResponse, status_code=status.HTTP_201_CREATED)

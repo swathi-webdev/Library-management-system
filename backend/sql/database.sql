@@ -11,19 +11,21 @@ USE library_management;
 CREATE TABLE IF NOT EXISTS departments (
     department_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
+    program_level ENUM('UG', 'PG', 'PhD', 'Diploma', 'Faculty', 'Other') NOT NULL DEFAULT 'UG',
     code VARCHAR(20) NULL,
     description VARCHAR(255) NULL,
     is_active TINYINT(1) NOT NULL DEFAULT 1,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT uq_departments_name UNIQUE (name),
-    CONSTRAINT uq_departments_code UNIQUE (code)
+    CONSTRAINT uq_departments_code UNIQUE (code),
+    INDEX idx_departments_level (program_level)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS designations (
     designation_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
-    program_level ENUM('UG', 'PG', 'Faculty', 'Other') NOT NULL DEFAULT 'UG',
+    program_level ENUM('UG', 'PG', 'PhD', 'Diploma', 'Faculty', 'Other') NOT NULL DEFAULT 'UG',
     max_books_allowed INT UNSIGNED NOT NULL DEFAULT 3,
     loan_days INT UNSIGNED NOT NULL DEFAULT 14,
     is_active TINYINT(1) NOT NULL DEFAULT 1,
@@ -49,7 +51,7 @@ CREATE TABLE IF NOT EXISTS members (
     full_name VARCHAR(150) NOT NULL,
     email VARCHAR(120) NOT NULL,
     phone_number VARCHAR(20) NOT NULL,
-    program_level ENUM('UG', 'PG', 'Faculty', 'Other') NOT NULL DEFAULT 'UG',
+    program_level ENUM('UG', 'PG', 'PhD', 'Diploma', 'Faculty', 'Other') NOT NULL DEFAULT 'UG',
     department VARCHAR(100) NOT NULL DEFAULT 'General',
     designation VARCHAR(100) NULL,
     address TEXT NULL,

@@ -1,12 +1,16 @@
 """Authentication business logic for login and password management."""
 
+from typing import Optional
+
 from fastapi import HTTPException, status
 
 from app.core.security import create_access_token, hash_password, verify_password
 from app.repositories.user_repository import (
+    create_admin_user,
+    get_user_by_email,
     get_user_by_id,
     get_user_by_username,
-    update_user_password,
+    list_admin_users,
 )
 
 
@@ -58,27 +62,40 @@ def authenticate_admin(username: str, password: str) -> tuple[str, dict]:
     return access_token, to_public_user_profile(user)
 
 
-def change_user_password(user_id: int, current_password: str, new_password: str) -> None:
-    """Verify current password, hash the new password with bcrypt, and persist it."""
-    user = get_user_by_id(user_id)
-    if not user:
+def list_admins() -> list[dict]:
+    """Return all admin accounts with password hashes stripped."""
+    return list_admin_users()
+
+
+def create_new_admin(
+    username: str,
+    full_name: str,
+    email: Optional[str],
+    password: str,
+) -> dict:
+    """Create a new active admin account with bcrypt password hashing."""
+    cleaned_username = username.strip()
+    cleaned_full_name = full_name.strip()
+    cleaned_email = email.strip().lower() if email and email.strip() else None
+
+    if get_user_by_username(cleaned_username):
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User account not found.",
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Username '{cleaned_username}' is already taken.",
         )
 
-    # Verify the existing password before allowing a password rotation
-    if not verify_password(current_password, user["password_hash"]):
+    if cleaned_email and get_user_by_email(cleaned_email):
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Current password is incorrect.",
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Email '{cleaned_email}' is already linked to another account.",
         )
 
-    # Hash with bcrypt (never store plain-text passwords)
-    new_password_hash = hash_password(new_password)
-    updated = update_user_password(user_id=user_id, new_password_hash=new_password_hash)
-    if not updated:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Unable to update password. Please try again.",
-        )
+    password_hash = hash_password(password)
+    user_id = create_admin_user(
+        username=cleaned_username,
+        full_name=cleaned_full_name,
+        email=cleaned_email,
+        password_hash=password_hash,
+    )
+    created = get_user_by_id(user_id)
+    return to_public_user_profile(created)

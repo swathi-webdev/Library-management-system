@@ -53,10 +53,10 @@ export function Sidebar({ isOpen, onClose, onLogout }) {
               <BookOpen className="w-5 h-5" />
             </div>
             <div>
-              <span className="block text-sm font-semibold tracking-tight text-white">
+              <span className="block text-sm font-bold tracking-tight text-white">
                 LibraryDesk
               </span>
-              <span className="block text-[11px] text-[#6EE7B7]">
+              <span className="block text-[11px] font-semibold text-[#6EE7B7]">
                 Admin Portal
               </span>
             </div>
@@ -82,10 +82,10 @@ export function Sidebar({ isOpen, onClose, onLogout }) {
                 end={item.end}
                 onClick={onClose}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 ${
+                  `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-all duration-150 ${
                     isActive
-                      ? 'bg-[#047857] text-white shadow-xs translate-x-0.5'
-                      : 'text-[#D1FAE5]/85 hover:bg-[#047857]/50 hover:text-white hover:translate-x-0.5'
+                      ? 'bg-[#047857] text-white font-bold shadow-xs translate-x-0.5'
+                      : 'text-[#ECFDF5] hover:bg-[#047857]/60 hover:text-white hover:translate-x-0.5'
                   }`
                 }
               >
@@ -96,13 +96,13 @@ export function Sidebar({ isOpen, onClose, onLogout }) {
           })}
 
           <NavLink
-            to="/settings/change-password"
+            to="/settings"
             onClick={onClose}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 ${
+              `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-all duration-150 ${
                 isActive
-                  ? 'bg-[#047857] text-white shadow-xs translate-x-0.5'
-                  : 'text-[#D1FAE5]/85 hover:bg-[#047857]/50 hover:text-white hover:translate-x-0.5'
+                  ? 'bg-[#047857] text-white font-bold shadow-xs translate-x-0.5'
+                  : 'text-[#ECFDF5] hover:bg-[#047857]/60 hover:text-white hover:translate-x-0.5'
               }`
             }
           >
@@ -115,7 +115,7 @@ export function Sidebar({ isOpen, onClose, onLogout }) {
           <button
             type="button"
             onClick={onLogout}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#D1FAE5] hover:bg-[#047857]/60 hover:text-white transition-colors cursor-pointer"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold text-[#ECFDF5] hover:bg-[#047857]/60 hover:text-white transition-colors cursor-pointer"
           >
             <LogOut className="w-4 h-4 shrink-0" />
             <span>Sign Out</span>

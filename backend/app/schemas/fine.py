@@ -46,6 +46,8 @@ class FineIssueItem(BaseModel):
     issue_date: date
     return_due_date: date
     actual_return_date: Optional[date] = None
+    status: str = "returned"
+    overdue_days: int = 0
     fine_amount: Decimal
     amount_paid: Decimal
     balance_due: Decimal

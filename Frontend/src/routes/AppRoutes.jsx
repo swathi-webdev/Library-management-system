@@ -1,8 +1,8 @@
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import { ProtectedRoute } from '../components/ProtectedRoute';
-import { ChangePasswordPage } from '../pages/ChangePasswordPage';
 import { DashboardPage } from '../pages/DashboardPage';
 import { LoginPage } from '../pages/LoginPage';
+import { SettingsPage } from '../pages/SettingsPage';
 import { AddBookPage } from '../pages/books/AddBookPage';
 import { BookDetailsPage } from '../pages/books/BookDetailsPage';
 import { BookListPage } from '../pages/books/BookListPage';
@@ -175,10 +175,10 @@ export function AppRoutes() {
         }
       />
       <Route
-        path="/settings/change-password"
+        path="/settings"
         element={
           <ProtectedRoute>
-            <ChangePasswordPage />
+            <SettingsPage />
           </ProtectedRoute>
         }
       />

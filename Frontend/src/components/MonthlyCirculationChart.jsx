@@ -20,13 +20,13 @@ export function MonthlyCirculationChart({ data }) {
           <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
           <XAxis
             dataKey="month_label"
-            tick={{ fill: '#6B7280', fontSize: 12 }}
+            tick={{ fill: '#374151', fontSize: 12 }}
             axisLine={{ stroke: '#E5E7EB' }}
             tickLine={false}
           />
           <YAxis
             allowDecimals={false}
-            tick={{ fill: '#6B7280', fontSize: 12 }}
+            tick={{ fill: '#374151', fontSize: 12 }}
             axisLine={false}
             tickLine={false}
           />

@@ -101,7 +101,7 @@ export function BookDetailsPage() {
         )}
 
         {isLoading ? (
-          <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm py-16 flex flex-col items-center justify-center gap-3 text-[#6B7280]">
+          <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm py-16 flex flex-col items-center justify-center gap-3 text-[#374151]">
             <Loader2 className="w-7 h-7 animate-spin text-[#047857]" />
             <p className="text-sm">Loading book details...</p>
           </div>
@@ -116,7 +116,7 @@ export function BookDetailsPage() {
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span className="text-xs font-semibold text-[#6B7280]">
+                    <span className="text-xs font-semibold text-[#374151]">
                       Book ID #{book.book_id}
                     </span>
                     <span
@@ -129,15 +129,15 @@ export function BookDetailsPage() {
                       {book.available_quantity > 0 ? 'Available' : 'Out of Stock'}
                     </span>
                   </div>
-                  <h2 className="text-2xl font-semibold text-[#1F2937]">{book.title}</h2>
-                  <p className="text-sm text-[#6B7280] mt-1">by {book.author}</p>
+                  <h2 className="text-2xl font-bold text-[#111827]">{book.title}</h2>
+                  <p className="text-sm text-[#374151] mt-1">by {book.author}</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2.5 shrink-0">
                 <Link
                   to={`/books/${book.book_id}/edit`}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white text-sm font-medium text-[#1F2937] hover:bg-[#F8F7F2]"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white text-sm font-medium text-[#111827] hover:bg-[#F8F7F2]"
                 >
                   <Pencil className="w-4 h-4 text-[#047857]" />
                   <span>Edit</span>
@@ -155,11 +155,11 @@ export function BookDetailsPage() {
 
             <div className="p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 text-sm">
               <div>
-                <p className="text-xs uppercase tracking-wider text-[#6B7280] font-medium">ISBN</p>
-                <p className="mt-1 font-mono font-medium text-[#1F2937]">{book.isbn}</p>
+                <p className="text-xs uppercase tracking-wider text-[#374151] font-medium">ISBN</p>
+                <p className="mt-1 font-mono font-medium text-[#111827]">{book.isbn}</p>
               </div>
               <div>
-                <p className="text-xs uppercase tracking-wider text-[#6B7280] font-medium">
+                <p className="text-xs uppercase tracking-wider text-[#374151] font-medium">
                   Library Barcode
                 </p>
                 <p className="mt-1 font-mono font-medium text-[#047857]">
@@ -167,40 +167,40 @@ export function BookDetailsPage() {
                 </p>
               </div>
               <div>
-                <p className="text-xs uppercase tracking-wider text-[#6B7280] font-medium">
+                <p className="text-xs uppercase tracking-wider text-[#374151] font-medium">
                   Category
                 </p>
-                <p className="mt-1 font-medium text-[#1F2937]">{book.category}</p>
+                <p className="mt-1 font-medium text-[#111827]">{book.category}</p>
               </div>
               <div>
-                <p className="text-xs uppercase tracking-wider text-[#6B7280] font-medium">
+                <p className="text-xs uppercase tracking-wider text-[#374151] font-medium">
                   Shelf Location
                 </p>
-                <p className="mt-1 font-medium text-[#1F2937]">
+                <p className="mt-1 font-medium text-[#111827]">
                   {book.shelf_location || 'Not assigned'}
                 </p>
               </div>
               <div>
-                <p className="text-xs uppercase tracking-wider text-[#6B7280] font-medium">
+                <p className="text-xs uppercase tracking-wider text-[#374151] font-medium">
                   Publisher
                 </p>
-                <p className="mt-1 font-medium text-[#1F2937]">
+                <p className="mt-1 font-medium text-[#111827]">
                   {book.publisher || 'Not specified'}
                 </p>
               </div>
               <div>
-                <p className="text-xs uppercase tracking-wider text-[#6B7280] font-medium">
+                <p className="text-xs uppercase tracking-wider text-[#374151] font-medium">
                   Published Year
                 </p>
-                <p className="mt-1 font-medium text-[#1F2937]">
+                <p className="mt-1 font-medium text-[#111827]">
                   {book.published_year || 'Not specified'}
                 </p>
               </div>
               <div>
-                <p className="text-xs uppercase tracking-wider text-[#6B7280] font-medium">
+                <p className="text-xs uppercase tracking-wider text-[#374151] font-medium">
                   Inventory
                 </p>
-                <p className="mt-1 font-medium text-[#1F2937]">
+                <p className="mt-1 font-medium text-[#111827]">
                   {book.available_quantity} available of {book.total_quantity} total (
                   {book.active_issued_count} currently issued)
                 </p>
@@ -209,7 +209,7 @@ export function BookDetailsPage() {
 
             <div className="px-6 sm:px-8 pb-6 sm:pb-8 border-t border-[#E5E7EB] pt-5 space-y-5">
               <div>
-                <p className="text-xs uppercase tracking-wider text-[#6B7280] font-medium mb-2.5">
+                <p className="text-xs uppercase tracking-wider text-[#374151] font-medium mb-2.5">
                   Scannable Barcode &amp; QR Label
                 </p>
                 <BarcodeDisplay
@@ -221,10 +221,10 @@ export function BookDetailsPage() {
               </div>
 
               <div>
-                <p className="text-xs uppercase tracking-wider text-[#6B7280] font-medium">
+                <p className="text-xs uppercase tracking-wider text-[#374151] font-medium">
                   Description
                 </p>
-                <p className="mt-2 text-sm text-[#1F2937] leading-relaxed">
+                <p className="mt-2 text-sm text-[#111827] leading-relaxed">
                   {book.description || 'No description provided for this book.'}
                 </p>
               </div>

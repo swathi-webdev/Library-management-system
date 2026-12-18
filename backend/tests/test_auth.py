@@ -41,48 +41,34 @@ def test_login_me_and_logout_flow(client):
     assert post_logout_me.status_code == 401
 
 
-def test_change_password_validation_and_roundtrip(auth_client):
-    settings = get_settings()
-    original_password = settings.initial_admin_password
-    temp_password = "TempAdmin#98765"
+def test_create_and_list_admin_accounts(auth_client):
+    import uuid
+    from app.core.database import get_db_connection
 
-    bad_current = auth_client.post(
-        "/api/auth/change-password",
+    username = f"testadmin_{uuid.uuid4().hex[:6]}"
+    create_res = auth_client.post(
+        "/api/auth/admins",
         json={
-            "current_password": "incorrect-password",
-            "new_password": temp_password,
-            "confirm_password": temp_password,
+            "username": username,
+            "full_name": "Pytest Secondary Admin",
+            "email": f"{username}@library.local",
+            "password": "Secondary#123",
+            "confirm_password": "Secondary#123",
         },
     )
-    assert bad_current.status_code == 400
+    assert create_res.status_code == 201
+    created = create_res.json()
+    assert created["username"] == username
+    assert "password_hash" not in created
 
-    mismatch = auth_client.post(
-        "/api/auth/change-password",
-        json={
-            "current_password": original_password,
-            "new_password": temp_password,
-            "confirm_password": "Different#12345",
-        },
-    )
-    assert mismatch.status_code == 422
-
-    change_res = auth_client.post(
-        "/api/auth/change-password",
-        json={
-            "current_password": original_password,
-            "new_password": temp_password,
-            "confirm_password": temp_password,
-        },
-    )
-    assert change_res.status_code == 200
-
-    # Restore original password so other tests and local .env remain consistent
-    restore_res = auth_client.post(
-        "/api/auth/change-password",
-        json={
-            "current_password": temp_password,
-            "new_password": original_password,
-            "confirm_password": original_password,
-        },
-    )
-    assert restore_res.status_code == 200
+    try:
+        list_res = auth_client.get("/api/auth/admins")
+        assert list_res.status_code == 200
+        assert any(item["username"] == username for item in list_res.json())
+    finally:
+        with get_db_connection(commit_on_exit=True) as conn:
+            cur = conn.cursor()
+            try:
+                cur.execute("DELETE FROM users WHERE user_id = %s", (created["user_id"],))
+            finally:
+                cur.close()

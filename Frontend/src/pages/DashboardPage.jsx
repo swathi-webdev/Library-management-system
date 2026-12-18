@@ -69,8 +69,8 @@ export function DashboardPage() {
         {/* Quick Actions Bar */}
         <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold text-[#1F2937]">Library Operations</h2>
-            <p className="text-xs text-[#6B7280] mt-0.5">
+            <h2 className="text-lg font-bold text-[#111827]">Library Operations</h2>
+            <p className="text-xs text-[#374151] mt-0.5">
               Live circulation, inventory, and fine collection overview.
             </p>
           </div>
@@ -84,28 +84,28 @@ export function DashboardPage() {
             </Link>
             <Link
               to="/returns"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F7F2] text-[#1F2937] text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F7F2] text-[#111827] text-xs font-semibold transition-colors"
             >
               <CornerDownLeft className="w-4 h-4 text-[#047857]" />
               <span>Return Book</span>
             </Link>
             <Link
               to="/books/new"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F7F2] text-[#1F2937] text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F7F2] text-[#111827] text-xs font-semibold transition-colors"
             >
               <BookPlus className="w-4 h-4 text-[#047857]" />
               <span>Add Book</span>
             </Link>
             <Link
               to="/members/new"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F7F2] text-[#1F2937] text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F7F2] text-[#111827] text-xs font-semibold transition-colors"
             >
               <UserPlus className="w-4 h-4 text-[#047857]" />
               <span>Register Member</span>
             </Link>
             <Link
               to="/fines"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F7F2] text-[#1F2937] text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F7F2] text-[#111827] text-xs font-semibold transition-colors"
             >
               <IndianRupee className="w-4 h-4 text-[#047857]" />
               <span>Fine Payments</span>
@@ -116,7 +116,7 @@ export function DashboardPage() {
         {errorMessage && <NotificationBanner type="error" message={errorMessage} />}
 
         {isLoading ? (
-          <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm py-20 flex flex-col items-center justify-center gap-3 text-[#6B7280]">
+          <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm py-20 flex flex-col items-center justify-center gap-3 text-[#374151]">
             <Loader2 className="w-8 h-8 animate-spin text-[#047857]" />
             <p className="text-sm">Loading library analytics...</p>
           </div>
@@ -173,10 +173,10 @@ export function DashboardPage() {
               <div className="lg:col-span-7 bg-white rounded-xl border border-[#E5E7EB] shadow-sm p-6">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h3 className="text-base font-semibold text-[#1F2937]">
+                    <h3 className="text-base font-bold text-[#111827]">
                       Monthly Issues &amp; Returns
                     </h3>
-                    <p className="text-xs text-[#6B7280] mt-0.5">
+                    <p className="text-xs text-[#374151] mt-0.5">
                       Circulation activity over the last 6 months
                     </p>
                   </div>
@@ -194,8 +194,8 @@ export function DashboardPage() {
                 <div className="flex items-center gap-2 mb-4">
                   <TrendingUp className="w-4 h-4 text-[#047857]" />
                   <div>
-                    <h3 className="text-base font-semibold text-[#1F2937]">Most Borrowed Books</h3>
-                    <p className="text-xs text-[#6B7280]">Top titles by issue count</p>
+                    <h3 className="text-base font-bold text-[#111827]">Most Borrowed Books</h3>
+                    <p className="text-xs text-[#374151]">Top titles by issue count</p>
                   </div>
                 </div>
 
@@ -208,7 +208,7 @@ export function DashboardPage() {
                           <div className="flex items-center justify-between gap-3 text-sm">
                             <Link
                               to={`/books/${book.book_id}`}
-                              className="font-medium text-[#1F2937] hover:text-[#047857] truncate"
+                              className="font-medium text-[#111827] hover:text-[#047857] truncate"
                             >
                               {book.title}
                             </Link>
@@ -227,7 +227,7 @@ export function DashboardPage() {
                     })}
                   </div>
                 ) : (
-                  <div className="py-12 text-center text-sm text-[#6B7280]">
+                  <div className="py-12 text-center text-sm text-[#374151]">
                     Borrowing rankings will appear here once books are issued.
                   </div>
                 )}
@@ -239,7 +239,7 @@ export function DashboardPage() {
               {/* Recent Issues */}
               <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm overflow-hidden">
                 <div className="px-5 py-4 border-b border-[#E5E7EB] flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-[#1F2937]">
+                  <h3 className="text-sm font-bold text-[#111827]">
                     Recent Book Issue Activities
                   </h3>
                   <Link
@@ -254,7 +254,7 @@ export function DashboardPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-[#6B7280] uppercase">
+                        <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-[#374151] uppercase">
                           <th className="py-2.5 px-4">Book</th>
                           <th className="py-2.5 px-4">Member</th>
                           <th className="py-2.5 px-4">Issued</th>
@@ -264,7 +264,7 @@ export function DashboardPage() {
                       <tbody className="divide-y divide-[#E5E7EB]">
                         {dashboard.recent_issues.map((item) => (
                           <tr key={item.issue_id} className="hover:bg-[#F8F7F2]/60">
-                            <td className="py-3 px-4 font-medium text-[#1F2937] max-w-[180px] truncate">
+                            <td className="py-3 px-4 font-medium text-[#111827] max-w-[180px] truncate">
                               <Link
                                 to={`/books/${item.book_id}`}
                                 className="hover:text-[#047857]"
@@ -272,7 +272,7 @@ export function DashboardPage() {
                                 {item.book_title}
                               </Link>
                             </td>
-                            <td className="py-3 px-4 text-[#6B7280]">
+                            <td className="py-3 px-4 text-[#374151]">
                               <Link
                                 to={`/members/${item.member_id}`}
                                 className="hover:text-[#047857]"
@@ -280,10 +280,10 @@ export function DashboardPage() {
                                 {item.member_name}
                               </Link>
                             </td>
-                            <td className="py-3 px-4 text-[#6B7280]">
+                            <td className="py-3 px-4 text-[#374151]">
                               {formatDate(item.issue_date)}
                             </td>
-                            <td className="py-3 px-4 text-[#6B7280]">
+                            <td className="py-3 px-4 text-[#374151]">
                               {formatDate(item.return_due_date)}
                             </td>
                           </tr>
@@ -292,7 +292,7 @@ export function DashboardPage() {
                     </table>
                   </div>
                 ) : (
-                  <div className="py-10 px-4 text-center text-xs text-[#6B7280]">
+                  <div className="py-10 px-4 text-center text-xs text-[#374151]">
                     No recent book issue records found.
                   </div>
                 )}
@@ -301,7 +301,7 @@ export function DashboardPage() {
               {/* Recent Returns */}
               <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm overflow-hidden">
                 <div className="px-5 py-4 border-b border-[#E5E7EB] flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-[#1F2937]">Recent Book Returns</h3>
+                  <h3 className="text-sm font-bold text-[#111827]">Recent Book Returns</h3>
                   <Link
                     to="/returns"
                     className="text-xs font-medium text-[#047857] hover:text-[#064E3B]"
@@ -314,7 +314,7 @@ export function DashboardPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-[#6B7280] uppercase">
+                        <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-[#374151] uppercase">
                           <th className="py-2.5 px-4">Book</th>
                           <th className="py-2.5 px-4">Member</th>
                           <th className="py-2.5 px-4">Returned</th>
@@ -324,7 +324,7 @@ export function DashboardPage() {
                       <tbody className="divide-y divide-[#E5E7EB]">
                         {dashboard.recent_returns.map((item) => (
                           <tr key={item.issue_id} className="hover:bg-[#F8F7F2]/60">
-                            <td className="py-3 px-4 font-medium text-[#1F2937] max-w-[180px] truncate">
+                            <td className="py-3 px-4 font-medium text-[#111827] max-w-[180px] truncate">
                               <Link
                                 to={`/books/${item.book_id}`}
                                 className="hover:text-[#047857]"
@@ -332,7 +332,7 @@ export function DashboardPage() {
                                 {item.book_title}
                               </Link>
                             </td>
-                            <td className="py-3 px-4 text-[#6B7280]">
+                            <td className="py-3 px-4 text-[#374151]">
                               <Link
                                 to={`/members/${item.member_id}`}
                                 className="hover:text-[#047857]"
@@ -340,7 +340,7 @@ export function DashboardPage() {
                                 {item.member_name}
                               </Link>
                             </td>
-                            <td className="py-3 px-4 text-[#6B7280]">
+                            <td className="py-3 px-4 text-[#374151]">
                               {formatDate(item.actual_return_date)}
                             </td>
                             <td
@@ -356,7 +356,7 @@ export function DashboardPage() {
                     </table>
                   </div>
                 ) : (
-                  <div className="py-10 px-4 text-center text-xs text-[#6B7280]">
+                  <div className="py-10 px-4 text-center text-xs text-[#374151]">
                     No recent book returns recorded yet.
                   </div>
                 )}

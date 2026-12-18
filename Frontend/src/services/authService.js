@@ -18,8 +18,14 @@ export async function fetchCurrentUser() {
   return response.data;
 }
 
-/** Update the authenticated admin user's password after verifying the current one. */
-export async function changePassword(payload) {
-  const response = await apiClient.post('/api/auth/change-password', payload);
+/** List administrator accounts (requires authenticated admin session). */
+export async function fetchAdminAccounts() {
+  const response = await apiClient.get('/api/auth/admins');
+  return response.data;
+}
+
+/** Create a new administrator login account securely with bcrypt hashing. */
+export async function createAdminAccount(payload) {
+  const response = await apiClient.post('/api/auth/admins', payload);
   return response.data;
 }

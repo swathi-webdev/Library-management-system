@@ -18,9 +18,9 @@ export function DashboardMetricCard({
   return (
     <div className="group bg-white rounded-xl border border-[#E5E7EB] shadow-sm hover:shadow-md hover:border-[#047857]/35 transition-all duration-200 p-5 flex items-start justify-between gap-4 animate-card-enter">
       <div className="min-w-0">
-        <p className="text-xs font-medium uppercase tracking-wider text-[#6B7280]">{label}</p>
-        <p className="text-2xl font-semibold text-[#1F2937] mt-1.5 truncate">{value}</p>
-        {subtitle && <p className="text-xs text-[#6B7280] mt-1 truncate">{subtitle}</p>}
+        <p className="text-xs font-bold uppercase tracking-wider text-[#374151]">{label}</p>
+        <p className="text-2xl font-bold text-[#111827] mt-1.5 truncate">{value}</p>
+        {subtitle && <p className="text-xs font-semibold text-[#374151] mt-1 truncate">{subtitle}</p>}
       </div>
       {IconComponent && (
         <div

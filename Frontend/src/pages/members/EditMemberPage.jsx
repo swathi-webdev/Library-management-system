@@ -80,7 +80,7 @@ export function EditMemberPage() {
 
         <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm p-6 sm:p-8">
           {isLoading ? (
-            <div className="py-12 flex flex-col items-center justify-center gap-3 text-[#6B7280]">
+            <div className="py-12 flex flex-col items-center justify-center gap-3 text-[#374151]">
               <Loader2 className="w-6 h-6 animate-spin text-[#047857]" />
               <p className="text-sm">Loading member record...</p>
             </div>
@@ -93,10 +93,10 @@ export function EditMemberPage() {
                   <Pencil className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-[#1F2937]">
+                  <h2 className="text-lg font-bold text-[#111827]">
                     Edit Member #{member.member_id}
                   </h2>
-                  <p className="text-sm text-[#6B7280]">{member.full_name}</p>
+                  <p className="text-sm text-[#374151]">{member.full_name}</p>
                 </div>
               </div>
 

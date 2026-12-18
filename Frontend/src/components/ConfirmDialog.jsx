@@ -42,7 +42,7 @@ export function ConfirmDialog({
             >
               <AlertTriangle className="w-5 h-5" />
             </div>
-            <h3 id="confirm-dialog-title" className="text-base font-semibold text-[#1F2937]">
+            <h3 id="confirm-dialog-title" className="text-base font-bold text-[#111827]">
               {title}
             </h3>
           </div>
@@ -51,20 +51,20 @@ export function ConfirmDialog({
             onClick={onCancel}
             disabled={isProcessing}
             aria-label="Close dialog"
-            className="p-1 rounded text-[#6B7280] hover:text-[#1F2937] cursor-pointer"
+            className="p-1 rounded text-[#374151] hover:text-[#111827] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="px-6 py-2 text-sm text-[#6B7280] leading-relaxed">{message}</div>
+        <div className="px-6 py-2 text-sm text-[#374151] leading-relaxed">{message}</div>
 
         <div className="px-6 py-4 bg-[#F8F7F2] border-t border-[#E5E7EB] flex items-center justify-end gap-3 mt-3">
           <button
             type="button"
             onClick={onCancel}
             disabled={isProcessing}
-            className="px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white text-sm font-medium text-[#1F2937] hover:bg-gray-50 disabled:opacity-60 cursor-pointer"
+            className="px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white text-sm font-medium text-[#111827] hover:bg-gray-50 disabled:opacity-60 cursor-pointer"
           >
             {cancelLabel}
           </button>

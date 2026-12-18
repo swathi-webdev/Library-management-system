@@ -19,13 +19,23 @@ def test_masters_crud_overview_and_delete_protection(auth_client, unique_email, 
     assert overview_res.status_code == 200
     assert overview_res.json()["overview"]["departments_count"] >= 1
 
-    # 2. Department create, duplicate check, update, and in-use delete protection
+    # 2. Department create with program_level (UG/PG/PhD/Diploma), filtering, duplicate check
     dept_res = auth_client.post(
         "/api/masters/departments",
-        json={"name": dept_name, "code": dept_code, "description": "Test dept", "is_active": True},
+        json={
+            "name": dept_name,
+            "program_level": "PhD",
+            "code": dept_code,
+            "description": "Test dept",
+            "is_active": True,
+        },
     )
     assert dept_res.status_code == 201
+    assert dept_res.json()["program_level"] == "PhD"
     dept_id = dept_res.json()["department_id"]
+
+    phd_depts = auth_client.get("/api/masters/departments?program_level=PhD").json()
+    assert any(d["department_id"] == dept_id for d in phd_depts)
 
     assert (
         auth_client.post(

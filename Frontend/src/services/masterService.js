@@ -6,11 +6,13 @@ export async function fetchMastersOverview() {
   return response.data;
 }
 
-/** Fetch department masters (optionally active-only for dropdowns). */
-export async function fetchMasterDepartments(activeOnly = false) {
-  const response = await apiClient.get('/api/masters/departments', {
-    params: { active_only: activeOnly },
-  });
+/** Fetch department/degree course masters (optionally active-only and filtered by program_level). */
+export async function fetchMasterDepartments(activeOnly = false, programLevel = '') {
+  const params = { active_only: activeOnly };
+  if (programLevel) {
+    params.program_level = programLevel;
+  }
+  const response = await apiClient.get('/api/masters/departments', { params });
   return response.data;
 }
 

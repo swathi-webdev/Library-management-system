@@ -47,8 +47,15 @@ def ensure_member_department_columns(cursor, database_name: str) -> None:
         cursor.execute(
             """
             ALTER TABLE members
-            ADD COLUMN program_level ENUM('UG', 'PG', 'Faculty', 'Other') NOT NULL DEFAULT 'UG'
+            ADD COLUMN program_level ENUM('UG', 'PG', 'PhD', 'Diploma', 'Faculty', 'Other') NOT NULL DEFAULT 'UG'
             AFTER phone_number
+            """
+        )
+    else:
+        cursor.execute(
+            """
+            ALTER TABLE members
+            MODIFY COLUMN program_level ENUM('UG', 'PG', 'PhD', 'Diploma', 'Faculty', 'Other') NOT NULL DEFAULT 'UG'
             """
         )
     if "department" not in existing_columns:
@@ -79,12 +86,12 @@ def ensure_member_department_columns(cursor, database_name: str) -> None:
     if cursor.fetchone()[0] == 0:
         cursor.execute("CREATE INDEX idx_members_program_dept ON members (program_level, department)")
 
-    # Backfill seeded sample rows if they still have the default 'General' department
+    # Backfill seeded sample rows if they still have the old generic department names
     sample_updates = [
-        ("UG", "Computer Science", "UG Student", "aarav.sharma@college.edu"),
-        ("PG", "Computer Science", "PG Student", "priya.nair@college.edu"),
-        ("UG", "Commerce", "UG Student", "rohan.verma@college.edu"),
-        ("PG", "Mathematics", "PG Student", "meera.krishnan@college.edu"),
+        ("UG", "B.Sc Computer Science", "UG Student", "aarav.sharma@college.edu"),
+        ("PG", "M.Sc Computer Science", "PG Student", "priya.nair@college.edu"),
+        ("UG", "B.Com", "UG Student", "rohan.verma@college.edu"),
+        ("PG", "M.Sc Mathematics", "PG Student", "meera.krishnan@college.edu"),
     ]
     for level, dept, desig, email in sample_updates:
         cursor.execute(
@@ -97,6 +104,89 @@ def ensure_member_department_columns(cursor, database_name: str) -> None:
             """,
             (level, dept, desig, email),
         )
+
+
+def ensure_departments_program_level(cursor, database_name: str) -> None:
+    """Add program_level to departments and upgrade generic seeds to UG/PG degree courses."""
+    cursor.execute(
+        """
+        SELECT COLUMN_NAME
+        FROM information_schema.columns
+        WHERE table_schema = %s AND table_name = 'departments'
+        """,
+        (database_name,),
+    )
+    existing_columns = {row[0] for row in cursor.fetchall()}
+
+    if "program_level" not in existing_columns:
+        cursor.execute(
+            f"""
+            ALTER TABLE {database_name}.departments
+            ADD COLUMN program_level ENUM('UG', 'PG', 'PhD', 'Diploma', 'Faculty', 'Other') NOT NULL DEFAULT 'UG'
+            AFTER name
+            """
+        )
+    else:
+        cursor.execute(
+            f"""
+            ALTER TABLE {database_name}.departments
+            MODIFY COLUMN program_level ENUM('UG', 'PG', 'PhD', 'Diploma', 'Faculty', 'Other') NOT NULL DEFAULT 'UG'
+            """
+        )
+
+    cursor.execute(
+        f"""
+        ALTER TABLE {database_name}.designations
+        MODIFY COLUMN program_level ENUM('UG', 'PG', 'PhD', 'Diploma', 'Faculty', 'Other') NOT NULL DEFAULT 'UG'
+        """
+    )
+
+    cursor.execute(
+        """
+        SELECT COUNT(*)
+        FROM information_schema.statistics
+        WHERE table_schema = %s AND table_name = 'departments' AND index_name = 'idx_departments_level'
+        """,
+        (database_name,),
+    )
+    if cursor.fetchone()[0] == 0:
+        cursor.execute(
+            f"CREATE INDEX idx_departments_level ON {database_name}.departments (program_level)"
+        )
+
+    # Migrate any remaining members off old generic names onto specific UG/PG degrees
+    level_dept_migrations = [
+        ("UG", "Computer Science", "B.Sc Computer Science"),
+        ("PG", "Computer Science", "M.Sc Computer Science"),
+        ("UG", "Commerce", "B.Com"),
+        ("PG", "Commerce", "M.Com"),
+        ("UG", "Mathematics", "B.Sc Mathematics"),
+        ("PG", "Mathematics", "M.Sc Mathematics"),
+        ("UG", "Physics", "B.Sc Physics"),
+        ("PG", "Physics", "M.Sc Physics"),
+        ("UG", "English Literature", "B.A English"),
+        ("PG", "English Literature", "M.A English"),
+    ]
+    for level, old_dept, new_dept in level_dept_migrations:
+        cursor.execute(
+            f"""
+            UPDATE {database_name}.members
+            SET department = %s
+            WHERE program_level = %s AND LOWER(department) = LOWER(%s)
+            """,
+            (new_dept, level, old_dept),
+        )
+
+    # Remove old generic seed departments if no members reference them
+    cursor.execute(
+        f"""
+        DELETE d FROM {database_name}.departments d
+        WHERE d.name IN ('Computer Science', 'Commerce', 'Mathematics', 'Physics', 'English Literature')
+          AND NOT EXISTS (
+              SELECT 1 FROM {database_name}.members m WHERE LOWER(m.department) = LOWER(d.name)
+          )
+        """
+    )
 
 
 def ensure_book_barcode_column(cursor, database_name: str) -> None:
@@ -145,6 +235,7 @@ def initialize_database() -> None:
         cursor = connection.cursor()
         try:
             schema_count = run_sql_file(cursor, sql_dir / "database.sql")
+            ensure_departments_program_level(cursor, settings.mysql_database)
             ensure_member_department_columns(cursor, settings.mysql_database)
             ensure_book_barcode_column(cursor, settings.mysql_database)
             seed_count = run_sql_file(cursor, sql_dir / "seed.sql")

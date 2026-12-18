@@ -5,18 +5,33 @@
 
 USE library_management;
 
--- Master Seed Data: Departments, Designations, and Book Categories
-INSERT IGNORE INTO departments (name, code, description, is_active) VALUES
-('Computer Science', 'CS', 'Department of Computer Science and Applications', 1),
-('Commerce', 'COM', 'Department of Commerce and Accounting', 1),
-('Mathematics', 'MATH', 'Department of Mathematics', 1),
-('Physics', 'PHY', 'Department of Physics', 1),
-('English Literature', 'ENG', 'Department of English and Humanities', 1);
+-- Master Seed Data: UG & PG Degree Departments, Designations, and Book Categories
+INSERT IGNORE INTO departments (name, program_level, code, description, is_active) VALUES
+('B.Sc Computer Science', 'UG', 'BSC-CS', 'Undergraduate Bachelor of Science in Computer Science', 1),
+('B.Sc Mathematics', 'UG', 'BSC-MAT', 'Undergraduate Bachelor of Science in Mathematics', 1),
+('B.Sc Physics', 'UG', 'BSC-PHY', 'Undergraduate Bachelor of Science in Physics', 1),
+('B.Com', 'UG', 'BCOM', 'Undergraduate Bachelor of Commerce', 1),
+('BCA', 'UG', 'BCA', 'Undergraduate Bachelor of Computer Applications', 1),
+('B.A English', 'UG', 'BA-ENG', 'Undergraduate Bachelor of Arts in English Literature', 1),
+('M.Sc Computer Science', 'PG', 'MSC-CS', 'Postgraduate Master of Science in Computer Science', 1),
+('M.Sc Mathematics', 'PG', 'MSC-MAT', 'Postgraduate Master of Science in Mathematics', 1),
+('M.Sc Physics', 'PG', 'MSC-PHY', 'Postgraduate Master of Science in Physics', 1),
+('M.Com', 'PG', 'MCOM', 'Postgraduate Master of Commerce', 1),
+('MCA', 'PG', 'MCA', 'Postgraduate Master of Computer Applications', 1),
+('M.A English', 'PG', 'MA-ENG', 'Postgraduate Master of Arts in English Literature', 1),
+('Ph.D Computer Science', 'PhD', 'PHD-CS', 'Doctoral Research in Computer Science', 1),
+('Ph.D Mathematics', 'PhD', 'PHD-MAT', 'Doctoral Research in Mathematics', 1),
+('Ph.D Commerce', 'PhD', 'PHD-COM', 'Doctoral Research in Commerce & Management', 1),
+('DCA', 'Diploma', 'DCA', 'Diploma in Computer Applications', 1),
+('PGDCA', 'Diploma', 'PGDCA', 'Post Graduate Diploma in Computer Applications', 1),
+('Diploma in Library Science', 'Diploma', 'DLS', 'Diploma in Library and Information Science', 1);
 
 INSERT IGNORE INTO designations (name, program_level, max_books_allowed, loan_days, is_active) VALUES
 ('UG Student', 'UG', 3, 14, 1),
 ('PG Student', 'PG', 5, 21, 1),
-('Research Scholar', 'PG', 6, 30, 1),
+('PhD Scholar', 'PhD', 8, 30, 1),
+('Diploma Student', 'Diploma', 3, 14, 1),
+('Research Scholar', 'PhD', 6, 30, 1),
 ('Assistant Professor', 'Faculty', 8, 30, 1),
 ('Professor', 'Faculty', 10, 45, 1),
 ('Library Staff', 'Other', 5, 21, 1);
@@ -137,7 +152,7 @@ INSERT IGNORE INTO members (
     'aarav.sharma@college.edu',
     '+91-9876543210',
     'UG',
-    'Computer Science',
+    'B.Sc Computer Science',
     '14 Vidya Nagar, Pune',
     '2026-01-15',
     'active'
@@ -147,7 +162,7 @@ INSERT IGNORE INTO members (
     'priya.nair@college.edu',
     '+91-9876543211',
     'PG',
-    'Computer Science',
+    'M.Sc Computer Science',
     '28 MG Road, Kochi',
     '2026-02-02',
     'active'
@@ -157,7 +172,7 @@ INSERT IGNORE INTO members (
     'rohan.verma@college.edu',
     '+91-9876543212',
     'UG',
-    'Commerce',
+    'B.Com',
     '9 Civil Lines, Jaipur',
     '2026-02-18',
     'active'
@@ -167,7 +182,7 @@ INSERT IGNORE INTO members (
     'meera.krishnan@college.edu',
     '+91-9876543213',
     'PG',
-    'Mathematics',
+    'M.Sc Mathematics',
     '42 Anna Salai, Chennai',
     '2026-03-05',
     'inactive'

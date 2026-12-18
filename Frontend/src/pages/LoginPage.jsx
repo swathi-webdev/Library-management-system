@@ -53,9 +53,18 @@ export function LoginPage() {
       const redirectTo = location.state?.from?.pathname || '/';
       navigate(redirectTo, { replace: true });
     } catch (error) {
-      const detail =
-        error.response?.data?.detail ||
-        'Unable to sign in. Please verify your credentials and try again.';
+      let detail = error.response?.data?.detail;
+      if (!detail) {
+        if (!error.response) {
+          detail =
+            'Cannot reach the FastAPI backend on port 8000. Start it with "uv run uvicorn app.main:app --reload --port 8000".';
+        } else if (error.response.status >= 500) {
+          detail =
+            'Server or MySQL database error. Check that MySQL is running and backend/.env credentials are valid.';
+        } else {
+          detail = 'Unable to sign in. Please verify your credentials and try again.';
+        }
+      }
       setApiError(detail);
     } finally {
       setIsSubmitting(false);
@@ -63,7 +72,7 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-[#F8F7F2]">
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-[#F8F7F2] animate-shell-enter">
       {/* Left Library Illustration Panel */}
       <div className="relative overflow-hidden bg-[#064E3B] text-white p-8 sm:p-12 flex flex-col justify-between">
         {/* Subtle architectural dot pattern */}
@@ -76,17 +85,17 @@ export function LoginPage() {
           aria-hidden="true"
         />
 
-        <div className="relative flex items-center gap-3">
+        <div className="relative flex items-center gap-3 animate-card-enter">
           <div className="p-2.5 rounded-xl bg-[#047857] text-[#D1FAE5] shadow-xs ring-1 ring-[#6EE7B7]/25">
             <BookOpen className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-lg font-semibold tracking-tight">LibraryDesk</p>
-            <p className="text-xs text-[#6EE7B7]">Library Management System</p>
+            <p className="text-lg font-bold tracking-tight text-white">LibraryDesk</p>
+            <p className="text-xs font-semibold text-[#6EE7B7]">Library Management Portal</p>
           </div>
         </div>
 
-        <div className="relative my-10 lg:my-0 flex flex-col items-center lg:items-start">
+        <div className="relative my-10 lg:my-0 flex flex-col items-center lg:items-start animate-page-enter">
           {/* Custom Library Bookshelf & Ledger Illustration */}
           <svg
             viewBox="0 0 360 220"
@@ -111,47 +120,49 @@ export function LoginPage() {
             <rect x="234" y="88" width="76" height="70" rx="6" fill="#F8F7F2" />
             <line x1="272" y1="94" x2="272" y2="152" stroke="#D1FAE5" strokeWidth="2" />
             <rect x="244" y="102" width="20" height="4" rx="2" fill="#047857" />
-            <rect x="244" y="112" width="20" height="4" rx="2" fill="#6B7280" fillOpacity="0.45" />
-            <rect x="244" y="122" width="16" height="4" rx="2" fill="#6B7280" fillOpacity="0.45" />
+            <rect x="244" y="112" width="20" height="4" rx="2" fill="#374151" fillOpacity="0.45" />
+            <rect x="244" y="122" width="16" height="4" rx="2" fill="#374151" fillOpacity="0.45" />
             <rect x="280" y="102" width="20" height="4" rx="2" fill="#047857" />
-            <rect x="280" y="112" width="20" height="4" rx="2" fill="#6B7280" fillOpacity="0.45" />
-            <rect x="280" y="122" width="16" height="4" rx="2" fill="#6B7280" fillOpacity="0.45" />
+            <rect x="280" y="112" width="20" height="4" rx="2" fill="#374151" fillOpacity="0.45" />
+            <rect x="280" y="122" width="16" height="4" rx="2" fill="#374151" fillOpacity="0.45" />
           </svg>
 
-          <h1 className="text-2xl sm:text-3xl font-semibold leading-snug text-white text-center lg:text-left">
-            Organized catalog, smooth circulation, accurate records.
+          <h1 className="text-2xl sm:text-3xl font-bold leading-snug text-white text-center lg:text-left">
+            Smart &amp; Reliable Library Management.
           </h1>
-          <p className="mt-3 text-sm text-[#D1FAE5]/90 max-w-md leading-relaxed text-center lg:text-left">
-            Manage daily book issues, returns, member profiles, overdue fines, and library reports from one unified workspace.
+          <p className="mt-3 text-sm font-semibold text-[#D1FAE5] max-w-md leading-relaxed text-center lg:text-left">
+            Manage books, student &amp; faculty members, daily book issues, returns, and late fines in one secure dashboard.
           </p>
 
           <div className="mt-6 flex flex-wrap justify-center lg:justify-start gap-2.5">
-            <span className="px-3 py-1 rounded-full text-xs font-medium bg-[#047857]/60 text-[#D1FAE5] border border-[#6EE7B7]/25">
-              Catalog &amp; ISBN Control
+            <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#047857]/75 text-[#ECFDF5] border border-[#6EE7B7]/35 transition-transform duration-200 hover:-translate-y-0.5">
+              Book Search &amp; QR Scan
             </span>
-            <span className="px-3 py-1 rounded-full text-xs font-medium bg-[#047857]/60 text-[#D1FAE5] border border-[#6EE7B7]/25">
-              Atomic Issue &amp; Return
+            <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#047857]/75 text-[#ECFDF5] border border-[#6EE7B7]/35 transition-transform duration-200 hover:-translate-y-0.5">
+              Issue &amp; Return Tracking
             </span>
-            <span className="px-3 py-1 rounded-full text-xs font-medium bg-[#047857]/60 text-[#D1FAE5] border border-[#6EE7B7]/25">
-              Fine Ledger &amp; Reports
+            <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#047857]/75 text-[#ECFDF5] border border-[#6EE7B7]/35 transition-transform duration-200 hover:-translate-y-0.5">
+              Auto ₹5/Day Overdue Fine
             </span>
           </div>
         </div>
 
-        <p className="relative text-xs text-[#D1FAE5]/75 hidden lg:block">
-          Authorized Library Staff Access Only
+        <p className="relative text-xs font-semibold text-[#D1FAE5]/85 hidden lg:block">
+          Authorized Library Staff Only
         </p>
       </div>
 
       {/* Right Login Form Panel */}
       <div className="flex items-center justify-center p-6 sm:p-10">
-        <div className="w-full max-w-md bg-white rounded-2xl border border-[#E5E7EB] shadow-md p-7 sm:p-9 animate-page-enter">
-          <div className="mb-7">
-            <h2 className="text-2xl font-semibold text-[#1F2937]">Admin Sign In</h2>
-            <p className="text-sm text-[#6B7280] mt-1">
-              Enter your administrator credentials to access the dashboard.
-            </p>
-          </div>
+        <div className="w-full max-w-md bg-white rounded-2xl border border-[#E5E7EB] shadow-md overflow-hidden animate-card-enter">
+          <div className="h-1.5 bg-[#047857]" aria-hidden="true" />
+          <div className="p-7 sm:p-9">
+            <div className="mb-7">
+              <h2 className="text-2xl font-bold text-[#111827]">Admin Sign In</h2>
+              <p className="text-sm font-semibold text-[#374151] mt-1">
+                Enter your username and password to sign in.
+              </p>
+            </div>
 
           {apiError && (
             <div className="mb-5">
@@ -167,12 +178,12 @@ export function LoginPage() {
             <div>
               <label
                 htmlFor="username"
-                className="block text-sm font-medium text-[#1F2937] mb-1.5"
+                className="block text-sm font-medium text-[#111827] mb-1.5"
               >
                 Username
               </label>
               <div className="relative">
-                <User className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <User className="w-4 h-4 text-[#374151] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="username"
                   name="username"
@@ -186,7 +197,7 @@ export function LoginPage() {
                     }
                   }}
                   placeholder="Enter your username"
-                  className={`w-full pl-10 pr-3.5 py-2.5 rounded-lg border text-sm text-[#1F2937] bg-white focus:outline-none focus:ring-2 transition-colors ${
+                  className={`w-full pl-10 pr-3.5 py-2.5 rounded-lg border text-sm text-[#111827] bg-white focus:outline-none focus:ring-2 transition-colors ${
                     fieldErrors.username
                       ? 'border-[#DC2626] focus:ring-red-200'
                       : 'border-[#E5E7EB] focus:border-[#047857] focus:ring-[#D1FAE5]'
@@ -201,12 +212,12 @@ export function LoginPage() {
             <div>
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-[#1F2937] mb-1.5"
+                className="block text-sm font-medium text-[#111827] mb-1.5"
               >
                 Password
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Lock className="w-4 h-4 text-[#374151] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="password"
                   name="password"
@@ -220,7 +231,7 @@ export function LoginPage() {
                     }
                   }}
                   placeholder="Enter your password"
-                  className={`w-full pl-10 pr-10 py-2.5 rounded-lg border text-sm text-[#1F2937] bg-white focus:outline-none focus:ring-2 transition-colors ${
+                  className={`w-full pl-10 pr-10 py-2.5 rounded-lg border text-sm text-[#111827] bg-white focus:outline-none focus:ring-2 transition-colors ${
                     fieldErrors.password
                       ? 'border-[#DC2626] focus:ring-red-200'
                       : 'border-[#E5E7EB] focus:border-[#047857] focus:ring-[#D1FAE5]'
@@ -230,7 +241,7 @@ export function LoginPage() {
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#1F2937] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#374151] hover:text-[#111827] cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -243,7 +254,7 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-2.5 px-4 rounded-lg bg-[#047857] hover:bg-[#064E3B] active:scale-[0.99] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all duration-150 shadow-xs cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-lg bg-[#047857] hover:bg-[#064E3B] active:scale-[0.99] disabled:opacity-60 text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-all duration-150 shadow-xs cursor-pointer"
             >
               {isSubmitting ? (
                 <>
@@ -255,6 +266,7 @@ export function LoginPage() {
               )}
             </button>
           </form>
+          </div>
         </div>
       </div>
     </div>

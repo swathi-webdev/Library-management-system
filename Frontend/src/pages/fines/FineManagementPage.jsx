@@ -205,8 +205,8 @@ export function FineManagementPage() {
     <DashboardLayout pageTitle="Fine Management">
       <div className="space-y-6">
         <div>
-          <h2 className="text-xl font-semibold text-[#1F2937]">Fines &amp; Payment Ledger</h2>
-          <p className="text-sm text-[#6B7280] mt-0.5">
+          <h2 className="text-xl font-bold text-[#111827]">Fines &amp; Payment Ledger</h2>
+          <p className="text-sm text-[#374151] mt-0.5">
             Track overdue fines, record full or partial payments, and audit complete payment history.
           </p>
         </div>
@@ -215,10 +215,10 @@ export function FineManagementPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-[#6B7280]">
+              <p className="text-xs font-medium uppercase tracking-wider text-[#374151]">
                 Total Fines Assessed
               </p>
-              <p className="text-2xl font-semibold text-[#1F2937] mt-1">
+              <p className="text-2xl font-semibold text-[#111827] mt-1">
                 {formatCurrency(summary.total_fines_assessed)}
               </p>
             </div>
@@ -229,7 +229,7 @@ export function FineManagementPage() {
 
           <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-[#6B7280]">
+              <p className="text-xs font-medium uppercase tracking-wider text-[#374151]">
                 Total Collected
               </p>
               <p className="text-2xl font-semibold text-[#047857] mt-1">
@@ -243,12 +243,12 @@ export function FineManagementPage() {
 
           <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-[#6B7280]">
+              <p className="text-xs font-medium uppercase tracking-wider text-[#374151]">
                 Outstanding Balance
               </p>
               <p
                 className={`text-2xl font-semibold mt-1 ${
-                  Number(summary.total_outstanding) > 0 ? 'text-[#DC2626]' : 'text-[#1F2937]'
+                  Number(summary.total_outstanding) > 0 ? 'text-[#DC2626]' : 'text-[#111827]'
                 }`}
               >
                 {formatCurrency(summary.total_outstanding)}
@@ -271,7 +271,7 @@ export function FineManagementPage() {
         {/* Search & Tabs */}
         <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#374151] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchInput}
@@ -280,7 +280,7 @@ export function FineManagementPage() {
                 setSearchInput(e.target.value);
               }}
               placeholder="Search by member name, email, book title, or issue ID..."
-              className="w-full pl-10 pr-9 py-2.5 rounded-lg border border-[#E5E7EB] text-sm text-[#1F2937] focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
+              className="w-full pl-10 pr-9 py-2.5 rounded-lg border border-[#E5E7EB] text-sm text-[#111827] focus:outline-none focus:border-[#047857] focus:ring-2 focus:ring-[#D1FAE5]"
             />
             {searchInput && (
               <button
@@ -290,7 +290,7 @@ export function FineManagementPage() {
                   setSearchInput('');
                 }}
                 aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#1F2937] cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#374151] hover:text-[#111827] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -310,7 +310,7 @@ export function FineManagementPage() {
                 className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                   activeTab === tab.id
                     ? 'bg-[#047857] text-white'
-                    : 'text-[#6B7280] hover:text-[#1F2937]'
+                    : 'text-[#374151] hover:text-[#111827]'
                 }`}
               >
                 {tab.label}
@@ -322,13 +322,13 @@ export function FineManagementPage() {
         {/* Table Container */}
         <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm overflow-hidden">
           {isLoading ? (
-            <div className="py-16 flex flex-col items-center justify-center gap-3 text-[#6B7280]">
+            <div className="py-16 flex flex-col items-center justify-center gap-3 text-[#374151]">
               <Loader2 className="w-7 h-7 animate-spin text-[#047857]" />
               <p className="text-sm">Loading fine records...</p>
             </div>
           ) : activeTab === 'history' ? (
             paymentHistory.length === 0 ? (
-              <div className="py-16 px-6 text-center text-sm text-[#6B7280]">
+              <div className="py-16 px-6 text-center text-sm text-[#374151]">
                 No fine payment transactions have been recorded yet.
               </div>
             ) : (
@@ -336,7 +336,7 @@ export function FineManagementPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-sm">
                     <thead>
-                      <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+                      <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#374151]">
                         <th className="py-3.5 px-4">Payment ID</th>
                         <th className="py-3.5 px-4">Member</th>
                         <th className="py-3.5 px-4">Issue / Book</th>
@@ -350,36 +350,36 @@ export function FineManagementPage() {
                     <tbody className="divide-y divide-[#E5E7EB]">
                       {paymentHistory.map((payment) => (
                         <tr key={payment.payment_id} className="hover:bg-[#F8F7F2]/60">
-                          <td className="py-3.5 px-4 font-medium text-[#6B7280]">
+                          <td className="py-3.5 px-4 font-medium text-[#374151]">
                             #{payment.payment_id}
                           </td>
                           <td className="py-3.5 px-4">
                             <Link
                               to={`/members/${payment.member_id}`}
-                              className="font-medium text-[#1F2937] hover:text-[#047857] block"
+                              className="font-medium text-[#111827] hover:text-[#047857] block"
                             >
                               {payment.member_name}
                             </Link>
-                            <span className="text-xs text-[#6B7280]">{payment.member_email}</span>
+                            <span className="text-xs text-[#374151]">{payment.member_email}</span>
                           </td>
                           <td className="py-3.5 px-4 max-w-xs">
-                            <span className="text-xs font-semibold text-[#6B7280]">
+                            <span className="text-xs font-semibold text-[#374151]">
                               Issue #{payment.issue_id}
                             </span>
-                            <p className="font-medium text-[#1F2937] truncate">
+                            <p className="font-medium text-[#111827] truncate">
                               {payment.book_title}
                             </p>
                           </td>
-                          <td className="py-3.5 px-4 text-[#6B7280]">
+                          <td className="py-3.5 px-4 text-[#374151]">
                             {formatCurrency(payment.fine_amount)}
                           </td>
                           <td className="py-3.5 px-4 font-semibold text-[#047857]">
                             {formatCurrency(payment.amount_paid)}
                           </td>
-                          <td className="py-3.5 px-4 uppercase text-xs font-medium text-[#1F2937]">
+                          <td className="py-3.5 px-4 uppercase text-xs font-medium text-[#111827]">
                             {payment.payment_method.replace('_', ' ')}
                           </td>
-                          <td className="py-3.5 px-4 text-[#6B7280]">
+                          <td className="py-3.5 px-4 text-[#374151]">
                             {formatDate(payment.payment_date)}
                           </td>
                           <td className="py-3.5 px-4">
@@ -413,10 +413,10 @@ export function FineManagementPage() {
               <div className="w-12 h-12 rounded-full bg-[#D1FAE5] text-[#047857] flex items-center justify-center mx-auto mb-3">
                 <IndianRupee className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-semibold text-[#1F2937]">
+              <h3 className="text-base font-bold text-[#111827]">
                 {activeTab === 'outstanding' ? 'No outstanding fines' : 'No paid fines found'}
               </h3>
-              <p className="text-sm text-[#6B7280] mt-1">
+              <p className="text-sm text-[#374151] mt-1">
                 {activeTab === 'outstanding'
                   ? 'All assessed overdue fines are settled.'
                   : 'No settled fine records match your search.'}
@@ -427,7 +427,7 @@ export function FineManagementPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+                    <tr className="bg-[#F8F7F2] border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#374151]">
                       <th className="py-3.5 px-4">Issue ID</th>
                       <th className="py-3.5 px-4">Member</th>
                       <th className="py-3.5 px-4">Book</th>
@@ -444,27 +444,38 @@ export function FineManagementPage() {
                   <tbody className="divide-y divide-[#E5E7EB]">
                     {fineIssues.map((fine) => (
                       <tr key={fine.issue_id} className="hover:bg-[#F8F7F2]/60">
-                        <td className="py-3.5 px-4 font-medium text-[#6B7280]">
+                        <td className="py-3.5 px-4 font-medium text-[#374151]">
                           #{fine.issue_id}
                         </td>
                         <td className="py-3.5 px-4">
                           <Link
                             to={`/members/${fine.member_id}`}
-                            className="font-semibold text-[#1F2937] hover:text-[#047857] block"
+                            className="font-semibold text-[#111827] hover:text-[#047857] block"
                           >
                             {fine.member_name}
                           </Link>
-                          <span className="text-xs text-[#6B7280]">{fine.member_email}</span>
+                          <span className="text-xs text-[#374151]">{fine.member_email}</span>
                         </td>
                         <td className="py-3.5 px-4 max-w-xs">
-                          <p className="font-medium text-[#1F2937] truncate">{fine.book_title}</p>
-                          <p className="text-xs font-mono text-[#6B7280]">{fine.book_isbn}</p>
+                          <p className="font-medium text-[#111827] truncate">{fine.book_title}</p>
+                          <p className="text-xs font-mono text-[#374151]">{fine.book_isbn}</p>
                         </td>
-                        <td className="py-3.5 px-4 text-[#6B7280]">
-                          {formatDate(fine.actual_return_date)}
+                        <td className="py-3.5 px-4 text-[#374151]">
+                          {fine.actual_return_date ? (
+                            formatDate(fine.actual_return_date)
+                          ) : (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded bg-amber-50 text-[#D97706] text-xs font-medium">
+                              Not returned ({fine.overdue_days}d overdue)
+                            </span>
+                          )}
                         </td>
-                        <td className="py-3.5 px-4 font-medium text-[#1F2937]">
+                        <td className="py-3.5 px-4 font-medium text-[#111827]">
                           {formatCurrency(fine.fine_amount)}
+                          {fine.status === 'issued' && (
+                            <span className="block text-[11px] text-[#374151]">
+                              Auto ₹5/day accruing
+                            </span>
+                          )}
                         </td>
                         <td className="py-3.5 px-4 text-[#047857] font-medium">
                           {formatCurrency(fine.amount_paid)}
@@ -482,19 +493,28 @@ export function FineManagementPage() {
                               fine.payment_status
                             )}`}
                           >
-                            {fine.payment_status}
+                            {fine.status === 'issued' ? 'accruing' : fine.payment_status}
                           </span>
                         </td>
                         {activeTab === 'outstanding' && (
                           <td className="py-3.5 px-4 text-right">
-                            <button
-                              type="button"
-                              onClick={() => openPaymentModal(fine)}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#047857] hover:bg-[#064E3B] text-white text-xs font-semibold transition-colors cursor-pointer"
-                            >
-                              <CreditCard className="w-3.5 h-3.5" />
-                              <span>Record Payment</span>
-                            </button>
+                            {fine.status === 'issued' ? (
+                              <Link
+                                to={`/returns?issueId=${fine.issue_id}`}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-[#047857] bg-[#D1FAE5]/50 hover:bg-[#D1FAE5] text-[#064E3B] text-xs font-semibold transition-colors"
+                              >
+                                <span>Return &amp; Settle</span>
+                              </Link>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => openPaymentModal(fine)}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#047857] hover:bg-[#064E3B] text-white text-xs font-semibold transition-colors cursor-pointer"
+                              >
+                                <CreditCard className="w-3.5 h-3.5" />
+                                <span>Record Payment</span>
+                              </button>
+                            )}
                           </td>
                         )}
                       </tr>
@@ -529,10 +549,10 @@ export function FineManagementPage() {
           <div className="w-full max-w-lg bg-white rounded-xl border border-[#E5E7EB] shadow-lg overflow-hidden animate-modal-enter">
             <div className="px-6 py-4 border-b border-[#E5E7EB] flex items-center justify-between">
               <div>
-                <h3 id="payment-modal-title" className="text-base font-semibold text-[#1F2937]">
+                <h3 id="payment-modal-title" className="text-base font-bold text-[#111827]">
                   Record Fine Payment — Issue #{selectedFine.issue_id}
                 </h3>
-                <p className="text-xs text-[#6B7280] mt-0.5">
+                <p className="text-xs text-[#374151] mt-0.5">
                   {selectedFine.member_name} • {selectedFine.book_title}
                 </p>
               </div>
@@ -541,7 +561,7 @@ export function FineManagementPage() {
                 onClick={closePaymentModal}
                 disabled={isSubmitting}
                 aria-label="Close payment modal"
-                className="p-1 rounded text-[#6B7280] hover:text-[#1F2937] cursor-pointer"
+                className="p-1 rounded text-[#374151] hover:text-[#111827] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -558,19 +578,19 @@ export function FineManagementPage() {
 
               <div className="grid grid-cols-3 gap-3 p-3.5 rounded-lg bg-[#F8F7F2] border border-[#E5E7EB] text-xs">
                 <div>
-                  <span className="text-[#6B7280] block">Total Fine</span>
-                  <span className="font-semibold text-[#1F2937]">
+                  <span className="text-[#374151] block">Total Fine</span>
+                  <span className="font-semibold text-[#111827]">
                     {formatCurrency(selectedFine.fine_amount)}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#6B7280] block">Already Paid</span>
+                  <span className="text-[#374151] block">Already Paid</span>
                   <span className="font-semibold text-[#047857]">
                     {formatCurrency(selectedFine.amount_paid)}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#6B7280] block">Balance Due</span>
+                  <span className="text-[#374151] block">Balance Due</span>
                   <span className="font-semibold text-[#DC2626]">
                     {formatCurrency(selectedFine.balance_due)}
                   </span>
@@ -581,7 +601,7 @@ export function FineManagementPage() {
                 <div>
                   <label
                     htmlFor="amount_paid"
-                    className="block text-sm font-medium text-[#1F2937] mb-1.5"
+                    className="block text-sm font-medium text-[#111827] mb-1.5"
                   >
                     Amount Paid (₹) <span className="text-[#DC2626]">*</span>
                   </label>
@@ -600,7 +620,7 @@ export function FineManagementPage() {
                 <div>
                   <label
                     htmlFor="payment_method"
-                    className="block text-sm font-medium text-[#1F2937] mb-1.5"
+                    className="block text-sm font-medium text-[#111827] mb-1.5"
                   >
                     Payment Method <span className="text-[#DC2626]">*</span>
                   </label>
@@ -622,7 +642,7 @@ export function FineManagementPage() {
               <div>
                 <label
                   htmlFor="payment_date"
-                  className="block text-sm font-medium text-[#1F2937] mb-1.5"
+                  className="block text-sm font-medium text-[#111827] mb-1.5"
                 >
                   Payment Date &amp; Time
                 </label>
@@ -638,7 +658,7 @@ export function FineManagementPage() {
               <div>
                 <label
                   htmlFor="payment_remarks"
-                  className="block text-sm font-medium text-[#1F2937] mb-1.5"
+                  className="block text-sm font-medium text-[#111827] mb-1.5"
                 >
                   Remarks (Optional)
                 </label>
@@ -672,7 +692,7 @@ export function FineManagementPage() {
                   type="button"
                   onClick={closePaymentModal}
                   disabled={isSubmitting}
-                  className="px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white text-sm font-medium text-[#1F2937] hover:bg-[#F8F7F2] cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white text-sm font-medium text-[#111827] hover:bg-[#F8F7F2] cursor-pointer"
                 >
                   Cancel
                 </button>

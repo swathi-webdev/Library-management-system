@@ -35,7 +35,7 @@ export function DashboardLayout({ pageTitle, children }) {
           onLogout={handleLogout}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full">
           <div key={location.pathname} className="animate-page-enter">
             {children}
           </div>

@@ -96,6 +96,13 @@ def test_issue_return_fine_calculation_and_partial_payments(
     )
     assert out_of_stock_res.status_code == 409
 
+    # Live ₹5/day overdue fine accrues automatically even before the book is returned
+    live_member_fines = auth_client.get(f"/api/fines/member/{active_member_id}").json()
+    assert len(live_member_fines["fine_issues"]) == 1
+    assert live_member_fines["fine_issues"][0]["status"] == "issued"
+    assert float(live_member_fines["fine_issues"][0]["fine_amount"]) >= 5.0
+    assert float(live_member_fines["summary"]["total_outstanding"]) >= 5.0
+
     # Return 4 days late => ₹20.00 fine
     return_res = auth_client.post(
         f"/api/issues/{issue_id}/return",

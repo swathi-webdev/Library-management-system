@@ -8,7 +8,7 @@ from pydantic import BaseModel, EmailStr, Field, field_validator
 
 # Allowed enum values matching the MySQL members table definition
 MembershipStatus = Literal["active", "inactive", "suspended"]
-ProgramLevel = Literal["UG", "PG", "Faculty", "Other"]
+ProgramLevel = Literal["UG", "PG", "PhD", "Diploma", "Faculty", "Other"]
 
 
 class MemberBase(BaseModel):

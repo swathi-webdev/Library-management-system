@@ -7,11 +7,11 @@
   --color-mint-accent: #6EE7B7;
   --color-cream-bg: #F8F7F2;
   --color-card-bg: #FFFFFF;
-  --color-ink-main: #1F2937;
-  --color-ink-secondary: #6B7280;
-  --color-border-subtle: #E5E7EB;
-  --color-status-warning: #D97706;
-  --color-status-danger: #DC2626;
+  --color-ink-main: #111827;
+  --color-ink-secondary: #374151;
+  --color-border-subtle: #D1D5DB;
+  --color-status-warning: #B45309;
+  --color-status-danger: #B91C1C;
 }
 
 @layer base {
@@ -19,8 +19,23 @@
     background-color: var(--color-cream-bg);
     color: var(--color-ink-main);
     font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-weight: 600;
     -webkit-font-smoothing: antialiased;
     margin: 0;
+  }
+
+  h1, h2, h3, h4 {
+    color: #0F172A;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  label, th {
+    font-weight: 700;
+  }
+
+  td, input, select, textarea, button {
+    font-weight: 600;
   }
 }
 
@@ -96,25 +111,44 @@
 
 /* Stagger direct card/section children inside every page for cohesive whole-page motion */
 .animate-page-enter > div > * {
-  animation: cardReveal 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: cardReveal 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-page-enter > div > *:nth-child(1) { animation-delay: 20ms; }
-.animate-page-enter > div > *:nth-child(2) { animation-delay: 60ms; }
-.animate-page-enter > div > *:nth-child(3) { animation-delay: 100ms; }
-.animate-page-enter > div > *:nth-child(4) { animation-delay: 140ms; }
-.animate-page-enter > div > *:nth-child(5) { animation-delay: 180ms; }
+.animate-page-enter > div > *:nth-child(2) { animation-delay: 65ms; }
+.animate-page-enter > div > *:nth-child(3) { animation-delay: 110ms; }
+.animate-page-enter > div > *:nth-child(4) { animation-delay: 155ms; }
+.animate-page-enter > div > *:nth-child(5) { animation-delay: 200ms; }
+.animate-page-enter > div > *:nth-child(6) { animation-delay: 245ms; }
+.animate-page-enter > div > *:nth-child(7) { animation-delay: 290ms; }
+.animate-page-enter > div > *:nth-child(8) { animation-delay: 335ms; }
+
+/* Smooth global micro-interactions for cards, table rows, buttons, and inputs */
+.animate-page-enter tbody tr {
+  animation: shellFadeIn 240ms ease-out both;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.animate-page-enter button,
+.animate-page-enter a {
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease,
+    box-shadow 160ms ease, transform 140ms ease;
+}
+
+.animate-page-enter button:active:not(:disabled) {
+  transform: scale(0.98);
+}
 
 .animate-card-enter {
-  animation: cardReveal 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: cardReveal 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-modal-enter {
-  animation: scaleFadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: scaleFadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-dropdown-enter {
-  animation: dropdownReveal 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: dropdownReveal 170ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-float-slow {
@@ -125,10 +159,17 @@
   .animate-shell-enter,
   .animate-page-enter,
   .animate-page-enter > div > *,
+  .animate-page-enter tbody tr,
   .animate-card-enter,
   .animate-modal-enter,
   .animate-dropdown-enter,
   .animate-float-slow {
     animation: none;
+  }
+
+  .animate-page-enter button,
+  .animate-page-enter a,
+  .animate-page-enter tbody tr {
+    transition: none;
   }
 }

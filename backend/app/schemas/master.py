@@ -19,9 +19,10 @@ class MasterSetupOverview(BaseModel):
 
 
 class DepartmentCreate(BaseModel):
-    """Payload for creating or updating a Department master record."""
+    """Payload for creating or updating a Department / Degree Course master record."""
 
     name: str = Field(..., min_length=2, max_length=100)
+    program_level: ProgramLevel = "UG"
     code: Optional[str] = Field(default=None, max_length=20)
     description: Optional[str] = Field(default=None, max_length=255)
     is_active: bool = True
@@ -49,10 +50,11 @@ class DepartmentCreate(BaseModel):
 
 
 class DepartmentResponse(BaseModel):
-    """Department master record returned by API endpoints."""
+    """Department / Degree Course master record returned by API endpoints."""
 
     department_id: int
     name: str
+    program_level: ProgramLevel
     code: Optional[str] = None
     description: Optional[str] = None
     is_active: bool
