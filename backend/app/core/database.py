@@ -18,16 +18,19 @@ def get_connection_pool() -> MySQLConnectionPool:
     global _connection_pool
     if _connection_pool is None:
         settings = get_settings()
-        _connection_pool = MySQLConnectionPool(
-            pool_name="library_mysql_pool",
-            pool_size=settings.mysql_pool_size,
-            host=settings.mysql_host,
-            port=settings.mysql_port,
-            user=settings.mysql_user,
-            password=settings.mysql_password,
-            database=settings.mysql_database,
-            autocommit=False,
-        )
+        pool_kwargs = {
+            "pool_name": "library_mysql_pool",
+            "pool_size": settings.mysql_pool_size,
+            "host": settings.mysql_host,
+            "port": settings.mysql_port,
+            "user": settings.mysql_user,
+            "password": settings.mysql_password,
+            "database": settings.mysql_database,
+            "autocommit": False,
+        }
+        if settings.mysql_ssl_required:
+            pool_kwargs["ssl_disabled"] = False
+        _connection_pool = MySQLConnectionPool(**pool_kwargs)
     return _connection_pool
 
 
@@ -37,6 +40,9 @@ def get_db_connection(commit_on_exit: bool = False) -> Generator[MySQLConnection
     pool = get_connection_pool()
     connection = pool.get_connection()
     try:
+        # Recover gracefully if a serverless/cloud MySQL socket closed while idle
+        if not connection.is_connected():
+            connection.reconnect(attempts=2, delay=0)
         yield connection
         # Persist mutations only when the caller requested an explicit commit
         if commit_on_exit:

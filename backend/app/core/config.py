@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     mysql_password: str = ""
     mysql_database: str = "library_management"
     mysql_pool_size: int = 5
+    # Set true when deploying with cloud MySQL providers that require TLS (Aiven, AWS RDS, TiDB)
+    mysql_ssl_required: bool = False
 
     # JWT signing settings (jwt_secret_key must be provided via .env)
     jwt_secret_key: str = ""

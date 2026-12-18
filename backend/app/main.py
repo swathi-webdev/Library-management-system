@@ -51,6 +51,17 @@ app.include_router(reports.router)
 app.include_router(masters.router)
 
 
+@app.get("/", tags=["System"])
+def root_status() -> dict:
+    """Return a clean landing payload at '/' so health and docs endpoints are easy to discover."""
+    return {
+        "status": "running",
+        "app_name": settings.app_name,
+        "docs": "/docs",
+        "health": "/api/health",
+    }
+
+
 @app.get("/api/health", tags=["System"])
 def health_check() -> dict:
     """Return API status and live MySQL connection health."""
