@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { BookOpen, Eye, EyeOff, Loader2, Lock, User } from 'lucide-react';
 import { NotificationBanner } from '../components/NotificationBanner';
 import { useAuth } from '../hooks/useAuth';
+import { apiBaseUrl } from '../services/api';
 
 /**
  * Split-screen administrator sign-in page using HttpOnly cookie JWT authentication.
@@ -56,11 +57,19 @@ export function LoginPage() {
       let detail = error.response?.data?.detail;
       if (!detail) {
         if (!error.response) {
-          detail =
-            'Cannot reach the FastAPI backend on port 8000. Start it with "uv run uvicorn app.main:app --reload --port 8000".';
+          if (import.meta.env.DEV) {
+            detail =
+              'Cannot reach the FastAPI backend on port 8000. Start it with "uv run uvicorn app.main:app --reload --port 8000".';
+          } else if (!apiBaseUrl) {
+            detail =
+              'Backend URL is not configured. Add VITE_API_BASE_URL in Vercel Frontend Settings and redeploy.';
+          } else {
+            detail = `Cannot reach backend API (${apiBaseUrl}). Verify backend deployment and set CORS_ORIGINS=${window.location.origin} on Vercel Backend.`;
+          }
         } else if (error.response.status >= 500) {
-          detail =
-            'Server or MySQL database error. Check that MySQL is running and backend/.env credentials are valid.';
+          detail = import.meta.env.DEV
+            ? 'Server or MySQL database error. Check that MySQL is running and backend/.env credentials are valid.'
+            : 'Server or database error. Check that Cloud MySQL is connected on the backend (/api/health).';
         } else {
           detail = 'Unable to sign in. Please verify your credentials and try again.';
         }
