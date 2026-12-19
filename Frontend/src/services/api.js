@@ -29,7 +29,7 @@ const apiClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 10000,
+  timeout: 30000,
 });
 
 // Intercept 401 responses on protected endpoints so expired sessions redirect to /login

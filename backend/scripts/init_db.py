@@ -22,13 +22,35 @@ def split_sql_statements(sql_content: str) -> list[str]:
     return [stmt.strip() for stmt in cleaned_sql.split(";") if stmt.strip()]
 
 
-def run_sql_file(cursor, file_path: Path) -> int:
+def run_sql_file(
+    cursor,
+    file_path: Path,
+    database_name: str,
+    skip_create_db: bool = False,
+) -> int:
     """Execute every SQL statement in a file and return the count executed."""
     sql_content = file_path.read_text(encoding="utf-8")
+    # Support cloud MySQL hosts where the assigned database is named e.g. 'defaultdb'
+    if database_name != "library_management":
+        sql_content = sql_content.replace(
+            "CREATE DATABASE IF NOT EXISTS library_management",
+            f"CREATE DATABASE IF NOT EXISTS `{database_name}`",
+        )
+        sql_content = sql_content.replace(
+            "USE library_management;",
+            f"USE `{database_name}`;",
+        )
     statements = split_sql_statements(sql_content)
+    executed = 0
     for statement in statements:
+        upper_stmt = statement.upper().lstrip()
+        if skip_create_db and (
+            upper_stmt.startswith("CREATE DATABASE") or upper_stmt.startswith("USE ")
+        ):
+            continue
         cursor.execute(statement)
-    return len(statements)
+        executed += 1
+    return executed
 
 
 def ensure_member_department_columns(cursor, database_name: str) -> None:
@@ -224,24 +246,55 @@ def initialize_database() -> None:
     """Create the database schema and insert initial sample books and members."""
     settings = get_settings()
     sql_dir = BACKEND_ROOT / "sql"
+    db_name = settings.mysql_database
 
-    connection = mysql.connector.connect(
-        host=settings.mysql_host,
-        port=settings.mysql_port,
-        user=settings.mysql_user,
-        password=settings.mysql_password,
-    )
+    connect_kwargs = {
+        "host": settings.mysql_host,
+        "port": settings.mysql_port,
+        "user": settings.mysql_user,
+        "password": settings.mysql_password,
+    }
+    if settings.mysql_ssl_required:
+        connect_kwargs["ssl_disabled"] = False
+
+    skip_create_db = False
+    try:
+        connection = mysql.connector.connect(**connect_kwargs)
+        probe_cursor = connection.cursor()
+        try:
+            probe_cursor.execute(
+                f"CREATE DATABASE IF NOT EXISTS `{db_name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+            )
+            probe_cursor.execute(f"USE `{db_name}`")
+        except mysql.connector.Error:
+            # Managed cloud MySQL instances often pre-create a single DB without CREATE DATABASE rights
+            connection.close()
+            connection = mysql.connector.connect(**connect_kwargs, database=db_name)
+            skip_create_db = True
+        finally:
+            try:
+                probe_cursor.close()
+            except Exception:
+                pass
+    except mysql.connector.Error:
+        connection = mysql.connector.connect(**connect_kwargs, database=db_name)
+        skip_create_db = True
+
     try:
         cursor = connection.cursor()
         try:
-            schema_count = run_sql_file(cursor, sql_dir / "database.sql")
-            ensure_departments_program_level(cursor, settings.mysql_database)
-            ensure_member_department_columns(cursor, settings.mysql_database)
-            ensure_book_barcode_column(cursor, settings.mysql_database)
-            seed_count = run_sql_file(cursor, sql_dir / "seed.sql")
+            schema_count = run_sql_file(
+                cursor, sql_dir / "database.sql", db_name, skip_create_db=skip_create_db
+            )
+            ensure_departments_program_level(cursor, db_name)
+            ensure_member_department_columns(cursor, db_name)
+            ensure_book_barcode_column(cursor, db_name)
+            seed_count = run_sql_file(
+                cursor, sql_dir / "seed.sql", db_name, skip_create_db=skip_create_db
+            )
             connection.commit()
             print(
-                f"Database '{settings.mysql_database}' initialized successfully "
+                f"Database '{db_name}' initialized successfully "
                 f"({schema_count} schema statements, {seed_count} seed statements)."
             )
         finally:
