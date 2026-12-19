@@ -13,7 +13,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://library-management-system-4sb7.vercel.app/api/$1"
+      "destination": "https://library-management-system-nm5u.onrender.com/api/$1"
     },
     {
       "source": "/(.*)",
