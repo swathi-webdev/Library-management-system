@@ -1,8 +1,15 @@
 import axios from 'axios';
 
-export const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '')
+const rawApiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '')
   .trim()
   .replace(/\/+$/, '');
+
+// Ignore protected Vercel preview URLs (Frontend/vercel.json proxies /api/* on the same origin)
+const isProtectedPreviewUrl = /^https?:\/\/library-management-system-4sb7-[a-z0-9]+\.vercel\.app$/i.test(
+  rawApiBaseUrl
+);
+
+export const apiBaseUrl = isProtectedPreviewUrl ? '' : rawApiBaseUrl;
 
 let unauthorizedHandler = null;
 
